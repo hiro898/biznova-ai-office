@@ -7,14 +7,19 @@ export function getModel() {
   return process.env.ANTHROPIC_MODEL || DEFAULT_MODEL;
 }
 
-/** API キーがない、または AI_MOCK=1 のときは Claude を呼ばずに試作用の応答を返す */
+/**
+ * 試作用の応答を返すか。AI_MOCK=1 のとき、または開発中で API キーがないとき。
+ * 本番（NODE_ENV=production）ではキーがなくても試作にはしない（タスクは「キー未設定」で失敗し、気づける）。
+ */
 export function isMock() {
-  return process.env.AI_MOCK === "1" || !process.env.ANTHROPIC_API_KEY;
+  if (process.env.AI_MOCK === "1") return true;
+  return !process.env.ANTHROPIC_API_KEY && process.env.NODE_ENV !== "production";
 }
 
 let client: Anthropic | null = null;
 export function getClient() {
   // API キーは環境変数からサーバー側だけで読む
+  if (!process.env.ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY が設定されていません（管理者に連絡してください）。");
   client ??= new Anthropic();
   return client;
 }

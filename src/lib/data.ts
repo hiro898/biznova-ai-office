@@ -64,6 +64,8 @@ export interface OfficeData {
   doneCount: number;
   runningCount: number;
   hasActiveWork: boolean;
+  /** 実行待ち、または止まったままの作業がある（ページを開いたときに実行を再開する） */
+  needsKick: boolean;
   budgetStopped: { agentId: string; agent: string; dept: string }[];
 }
 
@@ -152,6 +154,11 @@ export async function getOfficeData(): Promise<OfficeData> {
     doneCount: doneRes.count ?? 0,
     runningCount: agents.filter((a) => a.status === "run").length,
     hasActiveWork: tasks.some((t) => t.status === "queued" || t.status === "running"),
+    needsKick: tasks.some(
+      (t) =>
+        (t.status === "queued" && Date.now() - new Date(t.created_at).getTime() > 60_000) ||
+        (t.status === "running" && !!t.started_at && Date.now() - new Date(t.started_at).getTime() > 10 * 60_000),
+    ),
     budgetStopped: depts.filter((d) => d.pausedReason === "budget").map((d) => ({ agentId: d.agentId, agent: d.agent, dept: d.name })),
   };
 }

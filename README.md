@@ -4,6 +4,10 @@
 
 **いまの状態：フェーズ3（外部サービスとの連携）まで。** 連携は偽のサーバーで確かめた段階で、本物の Google / Slack / freee での確認はまだです（下の「まだやっていないこと」）。
 
+## 本番へのデプロイ
+
+Supabase と Vercel（Hobby）に出す手順は [docs/DEPLOY.md](docs/DEPLOY.md) にあります。本番は招待制（Supabase で新規登録をオフにし、使う人を追加する）にします。
+
 ## 動かし方（ローカル）
 
 必要なもの：Node.js 20 以上、Docker。
@@ -73,7 +77,7 @@ RLS のテストは `.env.local` の値を読むので、`set -a; . ./.env.local
 | `scripts/fake-integrations.mjs` | 開発・テスト用の偽の Google / Slack / freee |
 
 - **書き込みは関数経由だけ**：利用者のブラウザから直接テーブルを書き換えることはできません。すべて RLS 付きの Postgres 関数（`create_task`、`decide_approval` など）を通り、関数の中で「自分の会社か」を確かめます。
-- **ジョブ**：指示や差し戻しの直後に `after()` で実行を始めます。取りこぼし（サーバーが落ちた等）は `/api/jobs/run` が拾います。Vercel では `vercel.json` の Cron が5分ごとに呼びます（`CRON_SECRET` が必要。Hobby プランの Cron は1日1回まで）。10分以上 running のままのタスクは取り直し、3回失敗したら止めます。
+- **ジョブ**：指示や差し戻しの直後に `after()` で実行を始めます。取りこぼし（サーバーが落ちた等）は `/api/jobs/run` が拾います。Vercel では `vercel.json` の Cron が1日1回呼びます（`CRON_SECRET` が必要。Hobby プランの上限に合わせた。Pro なら5分ごとにできる）。Cron の間の取りこぼしは、画面を開いたときにも拾い直します（1分以上待っている、10分以上止まっているタスク）。10分以上 running のままのタスクは取り直し、3回失敗したら止めます。
 - **承認**：お金が動く作業と社外に出す作業は、任せる範囲の設定に関係なく承認待ちになります。AI の自己申告に加えて、指示の言葉（「支払」「送信」「投稿」など）でも判定し、判定できないときも承認に回します。
 - **AI にできないこと**：送信・支払い・削除のような副作用のあるツールは AI に渡さない作りです（`src/lib/ai/tools.ts`）。AI が使えるのは Web 検索と、連携した社内サービスの読み取りだけです。
 - **連携**（`/settings/integrations`）：Googleドライブ（資料の検索・読み込み）、Slack（公開チャンネルの検索。投稿しない）、freee会計（損益の参照）。会社全体で1つずつ、オーナーが接続します。
@@ -86,7 +90,8 @@ RLS のテストは `.env.local` の値を読むので、`set -a; . ./.env.local
 - **AI社員の設定**（`/agents/[id]`）：役割と指示、任せる範囲、使えるツール、月の予算。変えられるのはオーナーだけです。
 - **自動更新**：Supabase Realtime で `agents` `tasks` `approvals` `activity_log` `companies` の変更を受け取り、画面を取り直します（RLS が効くので自分の会社の変更だけ届く）。つながらないときは、作業中だけ3秒ごとに取り直します。
 - **表示**：AI の出力は Markdown として表示し、生の HTML は描画しません。リンクは http(s) と mailto だけ。
-- **API キー**：`ANTHROPIC_API_KEY` と `SUPABASE_SERVICE_ROLE_KEY` はサーバー側だけで使います（`server-only`）。
+- **API キー**：`ANTHROPIC_API_KEY` と `SUPABASE_SERVICE_ROLE_KEY` はサーバー側だけで使います（`server-only`）。本番（`NODE_ENV=production`）では、キーがなくても試作モードにはならず、タスクが「キー未設定」で失敗します（`AI_MOCK=1` を明示したときだけ試作）。
+- **セキュリティ用のヘッダー**：他のサイトの枠の中に表示させない（`X-Frame-Options` と CSP の `frame-ancestors`）など、`next.config.ts` で付けています。
 
 ## 仕様から足したもの・決めたこと
 
@@ -107,4 +112,4 @@ RLS のテストは `.env.local` の値を読むので、`set -a; . ./.env.local
 - freee の損益計算書で、売上・営業利益の行を「売上高」「営業損益金額」などの区分名で探している。実際の会社のデータで名前が合うかは未確認（合わなければ経営指標が空になり、その旨を表示する）
 - Google の公開アプリにするときの審査（`drive.readonly` は制限付きスコープ）。社内だけで使うなら「内部」アプリで足りる
 - 本物の Claude API での動作確認（ローカルの偽 API サーバーで、送る内容と受け取りの処理は確認済み）
-- 本番の Supabase / Vercel へのデプロイ
+- 本番の Supabase / Vercel へのデプロイ（手順は docs/DEPLOY.md。アカウント操作が要るので利用者が行う）

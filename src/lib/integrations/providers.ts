@@ -1,4 +1,5 @@
 import "server-only";
+import { siteUrl } from "@/lib/site";
 
 export type Provider = "google_drive" | "slack" | "freee";
 export const PROVIDERS: Provider[] = ["google_drive", "slack", "freee"];
@@ -87,6 +88,5 @@ export function isConfigured(p: ProviderConfig) {
 }
 
 export function redirectUri(provider: Provider) {
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://127.0.0.1:3000";
-  return `${site.replace(/\/$/, "")}/api/integrations/${provider}/callback`;
+  return `${siteUrl()}/api/integrations/${provider}/callback`;
 }

@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import "./globals.css";
 
+// 指示や承認の直後に after() で AI の作業を続けるので、関数の実行時間を長めにとる（Vercel Hobby の上限は300秒）
+export const maxDuration = 300;
+
 export const metadata: Metadata = {
   title: "BIZNOVA AIオフィス",
   description: "AI社員が部署ごとに働く、会社経営のためのWebアプリ",

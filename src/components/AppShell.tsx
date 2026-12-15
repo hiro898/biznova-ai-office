@@ -1,4 +1,6 @@
+import { after } from "next/server";
 import { getOfficeData, requireSession } from "@/lib/data";
+import { processQueue } from "@/lib/jobs";
 import { ApprovalList } from "./ApprovalList";
 import { CommandForm } from "./CommandForm";
 import { Header } from "./Header";
@@ -21,6 +23,9 @@ function greeting() {
 export async function AppShell({ children }: { children: (data: OfficeData) => React.ReactNode }) {
   const session = await requireSession();
   const data = await getOfficeData();
+  // Vercel Hobby の Cron は1日1回なので、取りこぼし（1分以上待っている、10分以上止まっている）は
+  // ページを開いたときにも拾い直す。claim_next_task が二重実行を防ぐ
+  if (data.needsKick) after(() => processQueue());
   const initial = (data.depts.find((d) => d.status === "run") ?? data.depts[0])?.id ?? "";
 
   return (

@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { currentMonth, requireSession } from "@/lib/data";
 import { processQueue } from "@/lib/jobs";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { siteUrl } from "@/lib/site";
 import { syncFreeeKpi } from "@/lib/integrations/kpi";
 import { isProvider } from "@/lib/integrations/providers";
 import { routeByKeywords, routeWithClaude, type RouteCandidate } from "@/lib/ai/route";
@@ -17,9 +18,6 @@ export interface ActionResult {
   message: string;
 }
 
-function siteUrl() {
-  return process.env.NEXT_PUBLIC_SITE_URL ?? "http://127.0.0.1:3000";
-}
 
 // ---------------------------------------------------------------------------
 // ログイン（メールのマジックリンク）
@@ -34,7 +32,17 @@ export async function signInWithEmail(_prev: ActionResult | null, formData: Form
     email: email.data,
     options: { emailRedirectTo: `${siteUrl()}/auth/callback` },
   });
-  if (error) return { ok: false, message: `送信できませんでした：${error.message}` };
+  if (error) {
+    // 本番は招待制（Supabase で新規登録を止める）。登録されていないメールにはこの案内を出す
+    if (/signups? not allowed|not allowed for otp/i.test(error.message)) {
+      return { ok: false, message: "このメールアドレスは登録されていません。管理者に追加を頼んでください。" };
+    }
+    if (error.status === 429 || /rate limit/i.test(error.message)) {
+      return { ok: false, message: "メールの送信回数の上限に達しました。しばらく（1時間ほど）待ってからお試しください。" };
+    }
+    console.error("[signIn] otp failed", error.status, error.message);
+    return { ok: false, message: "ログイン用のメールを送れませんでした。時間をおいてお試しください。" };
+  }
   return { ok: true, message: "ログイン用のリンクをメールで送りました。メールを開いてリンクを押してください。" };
 }
 
