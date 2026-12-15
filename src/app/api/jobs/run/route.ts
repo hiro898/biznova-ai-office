@@ -1,4 +1,6 @@
 import { processQueue } from "@/lib/jobs";
+import { syncStaleKpis } from "@/lib/integrations/kpi";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export const maxDuration = 300;
 
@@ -9,5 +11,7 @@ export async function GET(request: Request) {
     return Response.json({ error: "unauthorized" }, { status: 401 });
   }
   const processed = await processQueue();
-  return Response.json({ processed });
+  // freee につながっている会社の経営指標を、6時間より古ければ取り直す
+  const kpiSynced = await syncStaleKpis(createAdminClient());
+  return Response.json({ processed, kpiSynced });
 }

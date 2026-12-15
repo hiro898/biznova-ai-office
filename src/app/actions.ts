@@ -7,6 +7,9 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { currentMonth, requireSession } from "@/lib/data";
 import { processQueue } from "@/lib/jobs";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { syncFreeeKpi } from "@/lib/integrations/kpi";
+import { isProvider } from "@/lib/integrations/providers";
 import { routeByKeywords, routeWithClaude, type RouteCandidate } from "@/lib/ai/route";
 
 export interface ActionResult {
@@ -214,7 +217,11 @@ export async function saveKpi(_prev: ActionResult | null, formData: FormData): P
 
   const supabase = await createClient();
   const { error } = await supabase.rpc("set_company_kpi", { p_sales: sales, p_profit: profit });
-  if (error) return { ok: false, message: error.message.includes("owner") ? "経営指標を変えられるのはオーナーだけです。" : error.message };
+  if (error) {
+    if (error.message.includes("owner")) return { ok: false, message: "経営指標を変えられるのはオーナーだけです。" };
+    if (error.message.includes("freee")) return { ok: false, message: "freee につながっている間は、freee の数字を使います。" };
+    return { ok: false, message: error.message };
+  }
   revalidatePath("/", "layout");
   return { ok: true, message: "保存しました。" };
 }
@@ -262,4 +269,39 @@ export async function saveAgentSettings(_prev: ActionResult | null, formData: Fo
   }
   revalidatePath("/", "layout");
   return { ok: true, message: "設定を保存しました。" };
+}
+
+// ---------------------------------------------------------------------------
+// 外部サービスとの連携（フェーズ3）。接続はオーナーだけ、会社全体で1つ
+// ---------------------------------------------------------------------------
+
+export async function disconnectIntegration(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  await requireSession();
+  const provider = String(formData.get("provider") ?? "");
+  if (!isProvider(provider)) return { ok: false, message: "不明な連携です。" };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("disconnect_integration", { p_provider: provider });
+  if (error) return { ok: false, message: error.message.includes("owner") ? "連携を変えられるのはオーナーだけです。" : "外せませんでした。" };
+  revalidatePath("/", "layout");
+  return { ok: true, message: "連携を外しました。" };
+}
+
+export async function selectFreeeCompany(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  const session = await requireSession();
+  const id = Number(formData.get("freee_company_id"));
+  if (!Number.isSafeInteger(id) || id <= 0) return { ok: false, message: "事業所を選んでください。" };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("select_freee_company", { p_freee_company: id });
+  if (error) return { ok: false, message: error.message.includes("owner") ? "連携を変えられるのはオーナーだけです。" : "事業所を変えられませんでした。" };
+  const r = await syncFreeeKpi(createAdminClient(), session.company.id);
+  revalidatePath("/", "layout");
+  return r.ok ? { ok: true, message: `事業所を変えました。${r.message}` } : { ok: false, message: r.message };
+}
+
+/** 経営指標を freee から取り直す。誰でも押せるが、読むだけ */
+export async function refreshFreeeKpi(): Promise<ActionResult> {
+  const session = await requireSession();
+  const r = await syncFreeeKpi(createAdminClient(), session.company.id);
+  revalidatePath("/", "layout");
+  return r;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { saveAgentSettings } from "@/app/actions";
 import { TOOLS } from "@/lib/ai/tools";
@@ -27,6 +28,8 @@ export function AgentSettingsForm(props: {
     pausedReason: "user" | "budget" | null;
   };
   usage: { costJpy: number; inputTokens: number; outputTokens: number };
+  /** 会社が接続済みの連携サービス */
+  connected: string[];
   status: React.ReactNode;
 }) {
   const { agent, usage, canEdit } = props;
@@ -134,7 +137,14 @@ export function AgentSettingsForm(props: {
                     <span className="block text-sm">{t.name}</span>
                     <span className="block text-[11px] text-sub">
                       {t.desc}
-                      {!t.available && "（フェーズ3で使えるようになります）"}
+                      {t.provider && !props.connected.includes(t.provider) && (
+                        <>
+                          <br />
+                          <Link href="/settings/integrations" className="text-link">
+                            連携の画面で接続すると使えます
+                          </Link>
+                        </>
+                      )}
                     </span>
                   </span>
                   {on && <input type="hidden" name={`tool_${t.id}`} value="on" />}

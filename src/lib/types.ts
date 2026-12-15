@@ -9,6 +9,20 @@ export interface Company {
   profile: string;
   kpi_sales_jpy: number | null;
   kpi_profit_jpy: number | null;
+  kpi_source: "manual" | "freee";
+  kpi_period: string | null;
+  kpi_synced_at: string | null;
+}
+
+export interface Integration {
+  id: string;
+  company_id: string;
+  provider: "google_drive" | "slack" | "freee";
+  status: "connected" | "error";
+  account_label: string;
+  config: { freee_company_id?: number; companies?: { id: number; name: string }[]; team_id?: string };
+  last_error: string | null;
+  connected_at: string;
 }
 
 export interface Department {

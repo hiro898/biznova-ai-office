@@ -117,4 +117,45 @@ run("RLS", () => {
     const { data: log } = await a.from("activity_log").select("text").eq("kind", "error");
     expect(log!.some((l) => l.text.includes("MIRA") && l.text.includes("90%"))).toBe(true);
   });
+
+  it("連携：トークンは誰にも読めず、他社の連携も見えない", async () => {
+    const admin = createClient(URL, SERVICE, { auth: { persistSession: false } });
+    const { data: integ, error } = await admin
+      .from("integrations")
+      .insert({ company_id: companyA, provider: "freee", account_label: "A社の事業所", config: { freee_company_id: 1, companies: [{ id: 1, name: "A1" }, { id: 2, name: "A2" }] } })
+      .select("id")
+      .single();
+    expect(error).toBeNull();
+    await admin.from("integration_secrets").insert({ integration_id: integ!.id, access_token_enc: "v1.x.y.z" });
+
+    const mine = await a.from("integrations").select("provider, account_label");
+    expect(mine.data).toEqual([{ provider: "freee", account_label: "A社の事業所" }]);
+    const secretsA = await a.from("integration_secrets").select("*");
+    expect(secretsA.data ?? []).toEqual([]);
+    expect(secretsA.error).not.toBeNull();
+    expect((await b.from("integrations").select("*")).data).toEqual([]);
+    expect((await anon.from("integrations").select("*")).data ?? []).toEqual([]);
+
+    // 直接の書き込み、サーバー用の関数は使えない
+    const ins = await b.from("integrations").insert({ company_id: companyA, provider: "slack" });
+    expect(ins.error).not.toBeNull();
+    const kpi = await a.rpc("set_company_kpi_from_source", { p_company: companyA, p_source: "freee", p_sales: 1, p_profit: 1, p_period: "2026-12" });
+    expect(kpi.error).not.toBeNull();
+
+    // freee につながっている間は手入力できない
+    const manual = await a.rpc("set_company_kpi", { p_sales: 1, p_profit: 1 });
+    expect(manual.error?.message).toContain("freee");
+
+    // 事業所は、接続時の一覧の中からだけ選べる
+    expect((await a.rpc("select_freee_company", { p_freee_company: 999 })).error).not.toBeNull();
+    expect((await a.rpc("select_freee_company", { p_freee_company: 2 })).error).toBeNull();
+    expect((await a.from("integrations").select("account_label, config").single()).data).toMatchObject({ account_label: "A2", config: { freee_company_id: 2 } });
+
+    // 他社は外せない。自社は外せて、トークンも消える
+    expect((await b.rpc("disconnect_integration", { p_provider: "freee" })).error?.message).toContain("not connected");
+    expect((await a.rpc("disconnect_integration", { p_provider: "freee" })).error).toBeNull();
+    const left = await admin.from("integration_secrets").select("integration_id").eq("integration_id", integ!.id);
+    expect(left.data).toEqual([]);
+    expect((await a.rpc("set_company_kpi", { p_sales: 1, p_profit: 1 })).error).toBeNull();
+  });
 });

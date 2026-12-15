@@ -26,6 +26,8 @@ export default async function AgentSettingsPage({ params }: PageProps<"/agents/[
     .eq("month", currentMonth())
     .maybeSingle();
 
+  const { data: integ } = await supabase.from("integrations").select("provider");
+
   return (
     <div className="min-h-screen">
       <header className="flex flex-wrap items-center gap-4 border-b border-line-soft bg-chrome px-4 py-3.5 sm:px-7">
@@ -60,6 +62,7 @@ export default async function AgentSettingsPage({ params }: PageProps<"/agents/[
             outputTokens: Number(usage?.output_tokens ?? 0),
           }}
           status={<StatusPill status={a.status} />}
+          connected={(integ ?? []).map((r) => r.provider as string)}
         />
       </main>
     </div>

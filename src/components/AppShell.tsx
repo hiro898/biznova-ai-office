@@ -63,6 +63,9 @@ export async function AppShell({ children }: { children: (data: OfficeData) => R
                 doneCount={data.doneCount}
                 approvalCount={data.approvals.length}
                 canEdit={session.role === "owner"}
+                source={session.company.kpi_source}
+                period={session.company.kpi_period}
+                syncedAt={session.company.kpi_synced_at}
               />
               <ApprovalList approvals={data.approvals} />
             </aside>

@@ -60,7 +60,15 @@ describe("routeByKeywords（SPEC §6-1）", () => {
 });
 
 describe("toolsForAgent（SPEC §8）", () => {
-  it("副作用のあるツールは、オンでも AI に渡さない", () => {
-    expect(toolsForAgent({ web_search: true, slack: true }).map((t) => t.id)).toEqual(["web_search"]);
+  it("連携が要るツールは、オンでも接続していなければ渡さない", () => {
+    expect(toolsForAgent({ web_search: true, slack: true, drive: true }).map((t) => t.id)).toEqual(["web_search"]);
+  });
+  it("接続済みなら渡す（どれも読み取りのみ）", () => {
+    const got = toolsForAgent({ web_search: false, slack: true, drive: true, accounting: true }, new Set(["slack", "freee"]));
+    expect(got.map((t) => t.id)).toEqual(["slack", "accounting"]);
+    expect(got.every((t) => t.sideEffect === "none")).toBe(true);
+  });
+  it("オフのツールは渡さない", () => {
+    expect(toolsForAgent({}, new Set(["slack", "freee", "google_drive"]))).toEqual([]);
   });
 });
