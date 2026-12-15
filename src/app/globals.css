@@ -1,26 +1,81 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* SPEC §3 の色とフォント */
+@theme {
+  --color-bg: #080b11;
+  --color-chrome: #0b1018;
+  --color-panel: #0e1520;
+  --color-panel-hi: #121c2e;
+  --color-line: #1f2a3a;
+  --color-line-soft: #1a2332;
+  --color-line-strong: #24324a;
+  --color-ink: #e6edf5;
+  --color-ink-2: #c7d2e0;
+  --color-ink-3: #b8c4d4;
+  --color-ink-4: #a9b6c7;
+  --color-sub: #8a97a8;
+  --color-placeholder: #6f7c8f;
+  --color-accent: #6e9bff;
+  --color-accent-ink: #071022;
+  --color-link: #9db8ff;
+  --color-link-hi: #c9d7ff;
+  --color-avatar: #15203a;
+  --color-approve: #f5b547;
+  --color-approve-ink: #1a1204;
+  --color-approve-line: #3a2e14;
+  --color-danger: #ff8a8a;
+
+  --font-sans: "Noto Sans JP", system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Noto Sans JP", sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html,
+  body {
+    background: var(--color-bg);
+    color: var(--color-ink);
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    margin: 0;
+  }
+  a {
+    color: var(--color-link);
+  }
+  a:hover {
+    color: var(--color-link-hi);
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-placeholder);
+  }
+  :where(button, input, textarea, a, select):focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* AI の成果物（Markdown）の表示 */
+.md {
+  color: var(--color-ink-2);
+  line-height: 1.8;
 }
+.md > * + * { margin-top: 0.8em; }
+.md > :first-child { margin-top: 0; }
+.md h1, .md h2, .md h3, .md h4 { color: var(--color-ink); font-weight: 700; line-height: 1.4; margin-top: 1.4em; }
+.md h1 { font-size: 20px; }
+.md h2 { font-size: 17px; }
+.md h3 { font-size: 15px; }
+.md ul { list-style: disc; padding-left: 1.4em; }
+.md ol { list-style: decimal; padding-left: 1.4em; }
+.md li + li { margin-top: 0.25em; }
+.md blockquote { border-left: 3px solid var(--color-line-strong); padding-left: 12px; color: var(--color-ink-4); }
+.md code { background: var(--color-bg); border: 1px solid var(--color-line); border-radius: 6px; padding: 1px 5px; font-size: 0.92em; }
+.md pre { background: var(--color-bg); border: 1px solid var(--color-line); border-radius: 10px; padding: 12px; overflow-x: auto; }
+.md pre code { border: none; padding: 0; }
+.md table { border-collapse: collapse; width: 100%; display: block; overflow-x: auto; }
+.md th, .md td { border: 1px solid var(--color-line); padding: 6px 10px; text-align: left; }
+.md th { background: var(--color-bg); color: var(--color-ink); }
+.md hr { border: none; border-top: 1px solid var(--color-line); }
+.md strong { color: var(--color-ink); }

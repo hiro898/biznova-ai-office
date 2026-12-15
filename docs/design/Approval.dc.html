@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>承認レビュー</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#080B11}
+a{color:#9DB8FF}a:hover{color:#C9D7FF}
+textarea::placeholder{color:#6F7C8F}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid #9DB8FF;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #080B11; color: #E6EDF5; font-family: 'Noto Sans JP', system-ui, sans-serif; font-size: 14px">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 14px 28px; border-bottom: 1px solid #1A2332; background: #0B1018">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid #1F2A3A; border-radius: 10px; color: #B8C4D4; text-decoration: none; font-size: 13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>オフィスに戻る</a>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 16px; letter-spacing: 0.14em">BIZNOVA</span>
+<span style="color: #8A97A8; font-size: 13px">承認レビュー</span>
+</header>
+
+<main style="max-width: 1280px; margin: 0 auto; padding: 32px 28px; display: flex; flex-wrap: wrap; gap: 28px; box-sizing: border-box">
+
+<section style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+<span style="font-size: 11px; padding: 3px 10px; border-radius: 999px; color: {{statusColor}}; border: 1px solid {{statusColor}}">{{statusLabel}}</span>
+<span style="font-size: 12px; color: #8A97A8">マーケティング部 · 担当AI LUMA</span>
+</div>
+<h1 style="margin: 0; font-size: 28px; line-height: 1.35">キャンペーン案3本</h1>
+<p style="margin: 0; color: #A9B6C7; line-height: 1.6">指示：「冬のキャンペーン案を3本出して」。LUMAが作った成果物です。中身を確認して、承認するか修正を依頼してください。</p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px">
+<article style="padding: 20px; border-radius: 14px; background: #0E1520; border: 1px solid #1F2A3A">
+<p style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; font-size: 11px; letter-spacing: 0.16em; color: {{accent}}">PLAN A</p>
+<h2 style="margin: 0 0 8px; font-size: 17px">[商品名] 冬の感謝セール</h2>
+<p style="margin: 0; color: #C7D2E0; line-height: 1.7">既存のお客様向けに期間限定の割引を案内します。メールとSNSで告知し、購入者には次回使えるクーポンを渡します。</p>
+</article>
+<article style="padding: 20px; border-radius: 14px; background: #0E1520; border: 1px solid #1F2A3A">
+<p style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; font-size: 11px; letter-spacing: 0.16em; color: {{accent}}">PLAN B</p>
+<h2 style="margin: 0 0 8px; font-size: 17px">年末の使い方ガイド企画</h2>
+<p style="margin: 0; color: #C7D2E0; line-height: 1.7">商品の活用法を短い記事と動画で紹介します。広告費をかけずに、新しいお客様に見つけてもらうことを狙います。</p>
+</article>
+<article style="padding: 20px; border-radius: 14px; background: #0E1520; border: 1px solid #1F2A3A">
+<p style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; font-size: 11px; letter-spacing: 0.16em; color: {{accent}}">PLAN C</p>
+<h2 style="margin: 0 0 8px; font-size: 17px">紹介キャンペーン</h2>
+<p style="margin: 0; color: #C7D2E0; line-height: 1.7">お客様が友人を紹介すると、両方に特典を渡します。費用は成果が出たときだけかかります。</p>
+</article>
+</div>
+
+<div style="padding: 20px; border-radius: 14px; background: #0B1018; border: 1px dashed #24324A">
+<h2 style="margin: 0 0 12px; font-size: 15px">LUMAの作業メモ</h2>
+<ol style="margin: 0; padding-left: 20px; color: #A9B6C7; line-height: 1.8; font-size: 13px">
+<li>過去のキャンペーン資料（Googleドライブ）を読み込み</li>
+<li>競合の冬の施策をWeb検索で確認</li>
+<li>予算上限 [¥ 予算] に収まる案に絞り込み</li>
+</ol>
+</div>
+</section>
+
+<aside style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<form onSubmit="{{noop}}" style="padding: 20px; border-radius: 16px; background: #0E1520; border: 1px solid #3A2E14; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 16px">あなたの判断</h2>
+<label for="note" style="font-size: 12px; color: #8A97A8">LUMAへのコメント（修正を頼むときは必須）</label>
+<textarea id="note" rows="5" value="{{note}}" onChange="{{typeNote}}" placeholder="例：案Aの割引率をもう少し控えめに" style="resize: vertical; padding: 12px; border-radius: 10px; border: 1px solid #24324A; background: #080B11; color: #E6EDF5; font-family: inherit; font-size: 14px; line-height: 1.6"></textarea>
+<button type="button" onClick="{{approve}}" style="min-height: 48px; border: none; border-radius: 10px; background: #F5B547; color: #1A1204; font-size: 14px; font-weight: 700; font-family: inherit; cursor: pointer">承認して進める</button>
+<button type="button" onClick="{{revise}}" style="min-height: 48px; border-radius: 10px; border: 1px solid #F5B547; background: transparent; color: #F5B547; font-size: 14px; font-family: inherit; cursor: pointer">修正を依頼する</button>
+<button type="button" onClick="{{reject}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #24324A; background: transparent; color: #A9B6C7; font-size: 13px; font-family: inherit; cursor: pointer">却下する</button>
+<sc-if value="{{hasMsg}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 0; font-size: 13px; line-height: 1.6; color: {{msgColor}}">{{msg}}</p></sc-if>
+</form>
+
+<div style="padding: 20px; border-radius: 16px; background: #0E1520; border: 1px solid #1F2A3A">
+<h2 style="margin: 0 0 12px; font-size: 15px">承認したあとの動き</h2>
+<p style="margin: 0; font-size: 13px; color: #A9B6C7; line-height: 1.7">LUMAが選ばれた案の告知文とSNS投稿カレンダーを作ります。広告の出稿など、お金が動く作業の前には、もう一度あなたの承認を求めます。</p>
+</div>
+</aside>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6E9BFF","options":["#6E9BFF","#4FD1C5","#B794F6","#F5B547"]},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { note: '', decision: 'pending', msg: '' }; }
+  renderVals() {
+    const accent = this.props.accent ?? '#6E9BFF';
+    const s = this.state;
+    const ST = { pending: ['承認待ち', '#F5B547'], approved: ['承認済み', accent], revise: ['修正依頼中', '#B8C4D4'], rejected: ['却下', '#8A97A8'] };
+    const set = (decision, msg) => this.setState({ decision, msg });
+    return {
+      accent, note: s.note, msg: s.msg, hasMsg: !!s.msg,
+      msgColor: s.decision === 'pending' ? '#F5B547' : '#C7D2E0',
+      statusLabel: ST[s.decision][0], statusColor: ST[s.decision][1],
+      typeNote: (e) => this.setState({ note: e.target.value }),
+      noop: (e) => e.preventDefault(),
+      approve: () => set('approved', '承認しました。LUMAが次の作業に進みます。'),
+      revise: () => s.note.trim() ? set('revise', 'コメントを付けてLUMAに修正を依頼しました。') : this.setState({ msg: '修正の内容をコメント欄に書いてください。' }),
+      reject: () => set('rejected', '却下しました。この案件は終了します。')
+    };
+  }
+}
+</script>
+</body>
+</html>

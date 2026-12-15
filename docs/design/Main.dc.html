@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>BIZNOVA AIオフィス</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#080B11}
+a{color:#9DB8FF}a:hover{color:#C9D7FF}
+input::placeholder{color:#6F7C8F}
+button:focus-visible,input:focus-visible{outline:2px solid #9DB8FF;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #080B11; color: #E6EDF5; font-family: 'Noto Sans JP', system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 28px; border-bottom: 1px solid #1A2332; background: #0B1018">
+<div style="display: flex; align-items: center; gap: 12px">
+<svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" stroke="{{accent}}" stroke-width="2"></rect><path d="M8 19 L14 8 L20 19 M10.5 15 H17.5" stroke="{{accent}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: 0.14em">BIZNOVA</span>
+<span style="color: #8A97A8; font-size: 13px; padding-left: 12px; border-left: 1px solid #1F2A3A">[会社名] 本社オフィス</span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #B8C4D4; padding: 6px 12px; border: 1px solid #1F2A3A; border-radius: 999px"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{accent}}"></span>AI社員 {{runningCount}}名 稼働中</span>
+<button type="button" onClick="{{goLog}}" aria-label="通知を見る" style="position: relative; width: 44px; height: 44px; border-radius: 10px; border: 1px solid #1F2A3A; background: #111823; color: #B8C4D4; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"></path></svg><sc-if value="{{hasApprovals}}" hint-placeholder-val="{{ true }}"><span style="position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: #F5B547; color: #1A1204; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{approvalCount}}</span></sc-if></button>
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 36px; height: 36px; border-radius: 50%; background: #1C2A44; color: #C9D7FF; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px">CEO</span><span style="font-size: 13px">[あなたの名前]</span></div>
+</div>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; flex: 1">
+
+<nav aria-label="メインメニュー" style="flex: 1 1 200px; max-width: 220px; padding: 24px 16px; border-right: 1px solid #1A2332; background: #0B1018; display: flex; flex-direction: column; gap: 4px">
+<button type="button" onClick="{{goOffice}}" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border: none; border-radius: 10px; background: {{navOffice.bg}}; color: {{navOffice.fg}}; font-family: inherit; font-size: 14px; font-weight: 500; text-align: left; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect></svg>オフィス</button>
+<button type="button" onClick="{{goAgents}}" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border: none; border-radius: 10px; background: {{navAgents.bg}}; color: {{navAgents.fg}}; font-family: inherit; font-size: 14px; font-weight: 500; text-align: left; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="4"></circle><path d="M2 21c0-4 3-6 7-6s7 2 7 6"></path><path d="M17 4a4 4 0 0 1 0 8"></path></svg>AI社員</button>
+<button type="button" onClick="{{goLog}}" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border: none; border-radius: 10px; background: {{navLog.bg}}; color: {{navLog.fg}}; font-family: inherit; font-size: 14px; font-weight: 500; text-align: left; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>活動ログ</button>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: 28px; display: flex; flex-wrap: wrap; gap: 24px; align-content: flex-start">
+
+<section style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+<div>
+<p style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; font-size: 12px; letter-spacing: 0.2em; color: {{accent}}">COMMAND CENTER</p>
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; line-height: 1.3">おはようございます。今日は何を進めますか？</h1>
+</div>
+
+<form onSubmit="{{run}}" style="display: flex; flex-direction: column; gap: 12px; padding: 18px; border: 1px solid #24324A; border-radius: 16px; background: #0E1520">
+<label for="cmd" style="font-size: 12px; color: #8A97A8">AI社員への指示（部署名を入れるとその部署へ。なければ選択中の部署へ）</label>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<input id="cmd" type="text" value="{{cmd}}" onChange="{{typeCmd}}" placeholder="例：営業で来月の重点顧客リストを作って" style="flex: 1 1 320px; min-width: 0; height: 48px; padding: 0 16px; border-radius: 10px; border: 1px solid #24324A; background: #080B11; color: #E6EDF5; font-size: 14px; font-family: inherit; box-sizing: border-box">
+<button type="submit" style="height: 48px; padding: 0 24px; border: none; border-radius: 10px; background: {{accent}}; color: #071022; font-weight: 700; font-size: 14px; font-family: inherit; cursor: pointer">実行する</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="3">
+<button type="button" onClick="{{c.use}}" style="min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #24324A; background: transparent; color: #B8C4D4; font-size: 12px; font-family: inherit; cursor: pointer">{{c.label}}</button>
+</sc-for>
+</div>
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 0; font-size: 13px; color: {{accent}}">{{toast}}</p></sc-if>
+</form>
+
+<sc-if value="{{isOffice}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-size: 18px; font-weight: 700">オフィスフロア</h2>
+<span style="font-size: 12px; color: #8A97A8">部署をクリックで詳細</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1px; background: #1F2A3A; border: 1px solid #1F2A3A; border-radius: 16px; overflow: hidden">
+<sc-for list="{{depts}}" as="d" hint-placeholder-count="6">
+<button type="button" onClick="{{d.pick}}" aria-pressed="{{d.selected}}" style="text-align: left; font-family: inherit; color: inherit; cursor: pointer; border: none; padding: 20px; min-height: 168px; display: flex; flex-direction: column; gap: 12px; background: {{d.bg}}; box-shadow: {{d.ring}}">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 11px; letter-spacing: 0.16em; color: #8A97A8">{{d.code}}</span>
+<span style="font-size: 11px; padding: 3px 10px; border-radius: 999px; color: {{d.statusColor}}; border: 1px solid {{d.statusColor}}">{{d.status}}</span>
+</div>
+<div>
+<div style="font-size: 16px; font-weight: 700">{{d.name}}</div>
+<div style="font-size: 12px; color: #8A97A8; margin-top: 2px">担当AI：{{d.agent}}</div>
+</div>
+<div style="font-size: 13px; color: #C7D2E0; line-height: 1.5">{{d.task}}</div>
+<div style="display: flex; align-items: center; gap: 10px; margin-top: auto">
+<div style="flex: 1; height: 4px; border-radius: 2px; background: #1F2A3A"><div style="height: 4px; border-radius: 2px; width: {{d.pctText}}; background: {{d.statusColor}}; transition: width 0.6s"></div></div>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 11px; color: #8A97A8; min-width: 32px; text-align: right">{{d.pctText}}</span>
+</div>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isAgents}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 700">AI社員</h2>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{depts}}" as="d" hint-placeholder-count="6">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px 18px; border-radius: 14px; background: #0E1520; border: 1px solid #1F2A3A">
+<span style="width: 44px; height: 44px; border-radius: 12px; background: #15203A; color: #C9D7FF; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 12px">{{d.agent}}</span>
+<div style="flex: 1 1 220px; min-width: 0"><div style="font-weight: 700">{{d.agent}} <span style="font-weight: 400; color: #8A97A8; font-size: 12px">· {{d.name}}</span></div><div style="font-size: 13px; color: #A9B6C7; margin-top: 2px">{{d.task}}</div></div>
+<span style="font-size: 11px; padding: 3px 10px; border-radius: 999px; color: {{d.statusColor}}; border: 1px solid {{d.statusColor}}">{{d.status}}</span>
+<button type="button" onClick="{{d.toggle}}" style="min-height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid #24324A; background: transparent; color: #E6EDF5; font-size: 12px; font-family: inherit; cursor: pointer">{{d.toggleLabel}}</button>
+<a href="Agent.dc.html" style="min-height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid #24324A; color: #E6EDF5; font-size: 12px; text-decoration: none; display: flex; align-items: center">設定</a>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isLog}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 700">活動ログ</h2>
+<ol style="margin: 0; padding: 0; list-style: none; border: 1px solid #1F2A3A; border-radius: 14px; background: #0E1520">
+<sc-for list="{{log}}" as="l" hint-placeholder-count="5">
+<li style="display: flex; gap: 16px; padding: 12px 18px; border-bottom: 1px solid #1A2332; font-size: 13px; line-height: 1.5"><span style="flex: none; font-family: 'Space Grotesk', sans-serif; color: #8A97A8">{{l.time}}</span><span style="color: #C7D2E0">{{l.text}}</span></li>
+</sc-for>
+</ol>
+</div>
+</sc-if>
+</section>
+
+<aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+
+<div style="padding: 20px; border-radius: 16px; background: #0E1520; border: 1px solid #1F2A3A">
+<p style="margin: 0 0 4px; font-size: 12px; color: #8A97A8">選択中の部署</p>
+<h3 style="margin: 0 0 4px; font-size: 20px">{{sel.name}}</h3>
+<p style="margin: 0 0 14px; font-size: 13px; color: #A9B6C7">担当AI：{{sel.agent}} · {{sel.status}}</p>
+<p style="margin: 0 0 6px; font-size: 11px; color: #8A97A8">いまの作業</p>
+<p style="margin: 0 0 14px; font-size: 13px; line-height: 1.5">{{sel.task}}</p>
+<p style="margin: 0 0 8px; font-size: 11px; color: #8A97A8">次にやること（{{sel.queueCount}}件）</p>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{sel.todo}}" as="t" hint-placeholder-count="2">
+<li style="display: flex; gap: 10px; font-size: 13px; line-height: 1.5; color: #C7D2E0"><span style="flex: none; width: 6px; height: 6px; border-radius: 50%; background: {{accent}}; margin-top: 8px"></span>{{t}}</li>
+</sc-for>
+</ul>
+</div>
+
+<div style="padding: 20px; border-radius: 16px; background: #0E1520; border: 1px solid #1F2A3A">
+<h3 style="margin: 0 0 14px; font-size: 15px">経営指標</h3>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<div style="padding: 12px; border-radius: 10px; background: #080B11"><div style="font-size: 11px; color: #8A97A8">今月の売上</div><div style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; margin-top: 4px">[¥ 売上]</div></div>
+<div style="padding: 12px; border-radius: 10px; background: #080B11"><div style="font-size: 11px; color: #8A97A8">営業利益</div><div style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; margin-top: 4px">[¥ 利益]</div></div>
+<div style="padding: 12px; border-radius: 10px; background: #080B11"><div style="font-size: 11px; color: #8A97A8">完了タスク</div><div style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; margin-top: 4px">{{doneCount}}</div></div>
+<div style="padding: 12px; border-radius: 10px; background: #080B11"><div style="font-size: 11px; color: #8A97A8">承認待ち</div><div style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; margin-top: 4px">{{approvalCount}}</div></div>
+</div>
+</div>
+
+<div style="padding: 20px; border-radius: 16px; background: #0E1520; border: 1px solid #3A2E14">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px"><h3 style="margin: 0; font-size: 15px">あなたの承認待ち</h3><span style="font-size: 12px; color: #F5B547">{{approvalCount}}件</span></div>
+<sc-if value="{{noApprovals}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13px; color: #8A97A8">承認待ちはありません。</p></sc-if>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{approvals}}" as="a" hint-placeholder-count="2">
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 10px; background: #080B11">
+<div><div style="font-size: 13px; font-weight: 500; line-height: 1.5">{{a.title}}</div><div style="font-size: 11px; color: #8A97A8; margin-top: 2px">{{a.from}} · <a href="Approval.dc.html" style="color: #F5B547">中身を見る</a></div></div>
+<div style="display: flex; gap: 8px">
+<button type="button" onClick="{{a.approve}}" style="flex: 1; min-height: 36px; border-radius: 8px; border: none; background: #F5B547; color: #1A1204; font-size: 12px; font-weight: 700; font-family: inherit; cursor: pointer">承認</button>
+<button type="button" onClick="{{a.reject}}" style="flex: 1; min-height: 36px; border-radius: 8px; border: 1px solid #3A2E14; background: transparent; color: #F5B547; font-size: 12px; font-family: inherit; cursor: pointer">差し戻し</button>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+
+</aside>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6E9BFF","options":["#6E9BFF","#4FD1C5","#B794F6","#F5B547"]},"speed":{"editor":"enum","default":"normal","options":["slow","normal","fast"],"section":"シミュレーション"},"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const D = (id, code, name, agent, st, task, pct, todo, keys) => ({ id, code, name, agent, st, task, pct, todo, keys });
+    this.state = {
+      view: 'office', picked: 'sales', cmd: '', toast: '', done: 0, seq: 1,
+      depts: [
+        D('strategy', 'STRATEGY', '経営企画室', 'NOVA', 'run', '来期の事業計画ドラフトを作成中', 62, ['市場規模の調査', '役員会資料の準備'], ['経営', '企画', '戦略', '計画']),
+        D('sales', 'SALES', '営業部', 'KAI', 'run', '見込み客リストを整理中', 45, ['提案書テンプレートの更新', 'フォローアップメールの下書き'], ['営業', '顧客', '提案', '商談']),
+        D('mkt', 'MARKETING', 'マーケティング部', 'LUMA', 'wait', 'キャンペーン案3本を作成', 100, ['SNS投稿カレンダー作成'], ['マーケ', '広告', 'SNS', 'キャンペーン', '競合']),
+        D('fin', 'FINANCE', '財務部', 'ORIN', 'run', '月次の収支を集計中', 30, ['資金繰り表の更新', '経費の異常チェック'], ['財務', '予算', '経費', '資金', '会計', 'レポート']),
+        D('hr', 'PEOPLE', '人事部', 'MIRA', 'idle', '次の指示を待っています', 0, [], ['人事', '採用', '評価', '研修']),
+        D('dev', 'PRODUCT', '開発部', 'ZEN', 'run', '新機能の仕様書をレビュー中', 55, ['リリース計画の作成'], ['開発', '機能', 'プロダクト', '仕様', 'バグ'])
+      ],
+      approvals: [{ id: 0, dept: 'mkt', title: 'キャンペーン案3本を作成', from: 'マーケティング部 · LUMA' }],
+      log: [{ time: this.now(), text: 'オフィスが始業しました。AI社員5名が作業中です。' }]
+    };
+  }
+  now() { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  componentDidMount() { this.timer = setInterval(() => this.tick(), 1500); }
+  componentWillUnmount() { clearInterval(this.timer); }
+  addLog(s, text) { return [{ time: this.now(), text }, ...s.log].slice(0, 40); }
+  patch(s, id, fn) { return s.depts.map((d) => d.id === id ? { ...d, ...fn(d) } : d); }
+  tick() {
+    const step = { slow: 3, normal: 7, fast: 16 }[this.props.speed ?? 'normal'] || 7;
+    this.setState((s) => {
+      let approvals = s.approvals, log = s.log, seq = s.seq;
+      const depts = s.depts.map((d) => {
+        if (d.st !== 'run') return d;
+        const pct = Math.min(100, d.pct + Math.ceil(Math.random() * step));
+        if (pct < 100) return { ...d, pct };
+        approvals = [...approvals, { id: seq++, dept: d.id, title: d.task.replace(/中$/, ''), from: d.name + ' · ' + d.agent }];
+        log = [{ time: this.now(), text: d.agent + '（' + d.name + '）が「' + d.task + '」を終え、承認を求めています。' }, ...log].slice(0, 40);
+        return { ...d, pct: 100, st: 'wait' };
+      });
+      return { depts, approvals, log, seq };
+    });
+  }
+  nextTask(d) {
+    if (d.todo.length) return { st: 'run', pct: 0, task: d.todo[0] + 'を進行中', todo: d.todo.slice(1) };
+    return { st: 'idle', pct: 0, task: '次の指示を待っています' };
+  }
+  decide(a, ok) {
+    this.setState((s) => {
+      const d = s.depts.find((x) => x.id === a.dept);
+      const depts = this.patch(s, a.dept, (x) => ok ? this.nextTask(x) : { st: 'run', pct: 40, task: x.task.replace(/中$/, '') + '（修正中）' });
+      const text = ok ? 'あなたが「' + a.title + '」を承認しました。' : 'あなたが「' + a.title + '」を差し戻しました。' + d.agent + 'が修正します。';
+      return { depts, approvals: s.approvals.filter((x) => x.id !== a.id), done: s.done + (ok ? 1 : 0), log: this.addLog(s, text) };
+    });
+  }
+  toggle(id) {
+    this.setState((s) => {
+      const d = s.depts.find((x) => x.id === id);
+      const paused = d.st === 'pause';
+      const depts = this.patch(s, id, (x) => paused ? (x.pct > 0 || x.task.indexOf('待って') < 0 ? { st: 'run' } : this.nextTask(x)) : { st: 'pause' });
+      return { depts, log: this.addLog(s, d.agent + 'を' + (paused ? '再開' : '一時停止') + 'しました。') };
+    });
+  }
+  run(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const text = this.state.cmd.trim();
+    if (!text) { this.setState({ toast: '指示を入力してください。' }); return; }
+    this.setState((s) => {
+      const target = s.depts.find((d) => d.keys.some((k) => text.indexOf(k) >= 0)) || s.depts.find((d) => d.id === s.picked);
+      const idle = target.st === 'idle';
+      const depts = this.patch(s, target.id, (x) => idle ? { st: 'run', pct: 0, task: text + '（進行中）' } : { todo: [...x.todo, text] });
+      const msg = idle ? target.agent + '（' + target.name + '）が「' + text + '」に着手しました。' : target.agent + '（' + target.name + '）の予定に「' + text + '」を追加しました。';
+      return { depts, cmd: '', picked: target.id, toast: msg, log: this.addLog(s, msg) };
+    });
+  }
+  renderVals() {
+    const accent = this.props.accent ?? '#6E9BFF';
+    const S = { run: ['稼働中', accent], wait: ['承認待ち', '#F5B547'], idle: ['待機中', '#8A97A8'], pause: ['一時停止', '#8A97A8'] };
+    const s = this.state;
+    const depts = s.depts.map((d) => {
+      const on = d.id === s.picked;
+      return { ...d, status: S[d.st][0], statusColor: S[d.st][1], pctText: d.pct + '%', selected: on ? 'true' : 'false',
+        bg: on ? '#121C2E' : '#0B1018', ring: on ? 'inset 0 0 0 2px ' + accent : 'none',
+        queueCount: d.todo.length, toggleLabel: d.st === 'pause' ? '再開' : '一時停止',
+        pick: () => this.setState({ picked: d.id }), toggle: () => this.toggle(d.id) };
+    });
+    const nav = (v) => s.view === v ? { bg: '#15203A', fg: '#E6EDF5' } : { bg: 'transparent', fg: '#A9B6C7' };
+    const chips = ['財務で週次レポートを作成', 'マーケで競合を調査', '人事で採用計画を見直す'].map((label) => ({ label, use: () => this.setState({ cmd: label, toast: '' }) }));
+    const approvals = s.approvals.map((a) => ({ ...a, approve: () => this.decide(a, true), reject: () => this.decide(a, false) }));
+    return {
+      accent, depts, chips, approvals, log: s.log, cmd: s.cmd, toast: s.toast, hasToast: !!s.toast,
+      sel: depts.find((d) => d.id === s.picked) || depts[0],
+      approvalCount: approvals.length, hasApprovals: approvals.length > 0, noApprovals: approvals.length === 0,
+      doneCount: s.done, runningCount: s.depts.filter((d) => d.st === 'run').length,
+      isOffice: s.view === 'office', isAgents: s.view === 'agents', isLog: s.view === 'log',
+      navOffice: nav('office'), navAgents: nav('agents'), navLog: nav('log'),
+      goOffice: () => this.setState({ view: 'office' }), goAgents: () => this.setState({ view: 'agents' }), goLog: () => this.setState({ view: 'log' }),
+      typeCmd: (e) => this.setState({ cmd: e.target.value }), run: (e) => this.run(e)
+    };
+  }
+}
+</script>
+</body>
+</html>

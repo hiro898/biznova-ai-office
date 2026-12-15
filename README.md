@@ -1,36 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BIZNOVA AIオフィス
 
-## Getting Started
+「AI社員」が部署ごとに働く、会社経営のためのWebアプリ。仕様は [docs/SPEC.md](docs/SPEC.md)、デザインの元は [docs/design/](docs/design/)。
 
-First, run the development server:
+**いまの状態：フェーズ1（動くMVP）まで。** フェーズ2・3はまだです（下の「まだやっていないこと」）。
+
+## 動かし方（ローカル）
+
+必要なもの：Node.js 20 以上、Docker。
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npx supabase start          # ローカルの Supabase（Postgres / Auth / メール受信箱）を起動
+npx supabase status -o env  # URL とキーを表示
+cp .env.example .env.local  # 表示された ANON_KEY と SERVICE_ROLE_KEY を書き込む
+npm run dev -- -H 127.0.0.1
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. http://127.0.0.1:3000 を開き、メールアドレスを入れる
+2. ログイン用のメールは http://127.0.0.1:54324 （Mailpit）に届く。リンクを押す
+3. 会社名を入れると、6部署と6人のAI社員（NOVA / KAI / LUMA / ORIN / MIRA / ZEN）ができる
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+`ANTHROPIC_API_KEY` が空、または `AI_MOCK=1` のときは Claude を呼ばず、試作用の応答で流れだけ動きます。
+本当に動かすときは `.env.local` に `ANTHROPIC_API_KEY` を入れ、`AI_MOCK` を空にします（モデルは `ANTHROPIC_MODEL`、既定は `claude-opus-5-5`）。
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+> localhost と 127.0.0.1 は Cookie が別になるので、どちらかに揃えてください（Supabase の `site_url` は 127.0.0.1）。
 
-## Learn More
+## テスト
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm test        # 承認ルール、出力の読み取り、部署の振り分け、Markdown の安全な表示、RLS（ローカル Supabase が必要）
+npm run lint
+npm run typecheck
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+RLS のテストは `.env.local` の値を読むので、`set -a; . ./.env.local; set +a; npm test` のように環境変数を入れて実行します。
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 仕組み
 
-## Deploy on Vercel
+| 場所 | 内容 |
+|---|---|
+| `supabase/migrations/` | テーブル、RLS、画面とジョブから呼ぶ関数（RPC） |
+| `src/app/actions.ts` | 画面からの操作（指示、承認・差し戻し・却下、一時停止、経営指標） |
+| `src/lib/jobs.ts` | DB のキュー（`tasks.status = 'queued'`）から取り出して実行 |
+| `src/lib/ai/run-task.ts` | Claude を呼び、進み具合・成果物・利用料を保存 |
+| `src/lib/ai/policy.ts` | 承認が要るかどうかの判定 |
+| `src/lib/ai/route.ts` | 指示をどの部署に回すか |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- **書き込みは関数経由だけ**：利用者のブラウザから直接テーブルを書き換えることはできません。すべて RLS 付きの Postgres 関数（`create_task`、`decide_approval` など）を通り、関数の中で「自分の会社か」を確かめます。
+- **ジョブ**：指示や差し戻しの直後に `after()` で実行を始めます。取りこぼし（サーバーが落ちた等）は `/api/jobs/run` が拾います。Vercel では `vercel.json` の Cron が5分ごとに呼びます（`CRON_SECRET` が必要。Hobby プランの Cron は1日1回まで）。10分以上 running のままのタスクは取り直し、3回失敗したら止めます。
+- **承認**：お金が動く作業と社外に出す作業は、任せる範囲の設定に関係なく承認待ちになります。AI の自己申告に加えて、指示の言葉（「支払」「送信」「投稿」など）でも判定し、判定できないときも承認に回します。
+- **AI にできないこと**：送信・支払い・削除のような副作用のあるツールは AI に渡さない作りです（`src/lib/ai/tools.ts`）。いま AI が使えるのは Web 検索だけです。
+- **表示**：AI の出力は Markdown として表示し、生の HTML は描画しません。リンクは http(s) と mailto だけ。
+- **API キー**：`ANTHROPIC_API_KEY` と `SUPABASE_SERVICE_ROLE_KEY` はサーバー側だけで使います（`server-only`）。
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 仕様から足したもの・決めたこと
+
+- 初回ログインで会社名を入れると会社ができ、その人がオーナーになる
+- 振り分けは「部署名・キーワード → Claude に選ばせる → 選択中の部署」の順
+- テーブルに `company_id` などの列を足した（RLS を簡単・確実にするため）。追加した列はマイグレーションに「追加:」と書いてある
+- タスクに `failed`（失敗）の状態を足した。失敗は活動ログに出る
+- 経営指標の売上・利益はオーナーが手入力（フェーズ3で会計データに置き換え）
+- AI社員の初期設定：任せる範囲は全員「毎回承認」、Web検索オン、月の予算 3,000円
+- 画面の自動更新は、作業中のタスクがある間だけ3秒ごとに取り直す（フェーズ2で Realtime に置き換え）
+
+## まだやっていないこと
+
+- フェーズ2：AI社員の設定画面（`/agents/[id]`）、予算の90%で止める処理、Realtime（利用料の記録はもう始めている）
+- フェーズ3：Googleドライブ・Slack・会計ソフトとの連携
+- 本物の Claude API での動作確認（ローカルの偽 API サーバーで、送る内容と受け取りの処理は確認済み）
+- 本番の Supabase / Vercel へのデプロイ
