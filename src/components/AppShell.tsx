@@ -1,9 +1,10 @@
 import { getOfficeData, requireSession } from "@/lib/data";
 import { ApprovalList } from "./ApprovalList";
-import { AutoRefresh } from "./AutoRefresh";
 import { CommandForm } from "./CommandForm";
 import { Header } from "./Header";
 import { KpiCard } from "./KpiCard";
+import { LiveUpdates } from "./LiveUpdates";
+import Link from "next/link";
 import { Nav } from "./Nav";
 import { SelectedDept } from "./SelectedDept";
 import { SelectionProvider } from "./Selection";
@@ -24,7 +25,7 @@ export async function AppShell({ children }: { children: (data: OfficeData) => R
 
   return (
     <SelectionProvider initial={initial}>
-      <AutoRefresh active={data.hasActiveWork} />
+      <LiveUpdates fallbackActive={data.hasActiveWork} />
       <div className="flex min-h-screen flex-col">
         <Header
           companyName={session.company.name}
@@ -40,6 +41,17 @@ export async function AppShell({ children }: { children: (data: OfficeData) => R
                 <p className="m-0 mb-1.5 font-display text-xs tracking-[0.2em] text-accent">COMMAND CENTER</p>
                 <h1 className="m-0 text-2xl leading-snug font-bold sm:text-[30px]">{greeting()}今日は何を進めますか？</h1>
               </div>
+              {data.budgetStopped.length > 0 && (
+                <div role="alert" className="flex flex-col gap-2 rounded-2xl border border-approve-line bg-panel p-4 text-[13px] leading-relaxed">
+                  {data.budgetStopped.map((b) => (
+                    <p key={b.agentId} className="m-0">
+                      <span className="font-bold text-approve">予算で停止中：</span>
+                      {b.agent}（{b.dept}）は今月の予算の90%に達したため、作業を止めています。{" "}
+                      <Link href={`/agents/${b.agentId}`}>予算を見直す</Link>
+                    </p>
+                  ))}
+                </div>
+              )}
               <CommandForm />
               {children(data)}
             </section>

@@ -44,6 +44,9 @@ export interface DeptView {
   agent: string;
   agentDescription: string;
   status: AgentStatus;
+  pausedReason: "user" | "budget" | null;
+  monthCostJpy: number;
+  budgetJpy: number;
   task: string;
   progress: number;
   todo: string[];
@@ -61,12 +64,19 @@ export interface OfficeData {
   doneCount: number;
   runningCount: number;
   hasActiveWork: boolean;
+  budgetStopped: { agentId: string; agent: string; dept: string }[];
+}
+
+/** 日本時間で今月の1日（usage.month と同じ形） */
+export function currentMonth() {
+  const ym = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit" }).format(new Date());
+  return `${ym}-01`;
 }
 
 /** オフィス画面（とAI社員・活動ログ画面の共通部分）に必要なデータ */
 export async function getOfficeData(): Promise<OfficeData> {
   const supabase = await createClient();
-  const [deptsRes, agentsRes, tasksRes, approvalsRes, doneRes] = await Promise.all([
+  const [deptsRes, agentsRes, tasksRes, approvalsRes, doneRes, usageRes] = await Promise.all([
     supabase.from("departments").select("*").order("sort"),
     supabase.from("agents").select("*"),
     supabase
@@ -80,7 +90,9 @@ export async function getOfficeData(): Promise<OfficeData> {
       .eq("decision", "pending")
       .order("created_at"),
     supabase.from("tasks").select("id", { count: "exact", head: true }).eq("status", "done"),
+    supabase.from("usage").select("agent_id, cost_jpy").eq("month", currentMonth()),
   ]);
+  const usage = (usageRes.data ?? []) as { agent_id: string; cost_jpy: number }[];
 
   const departments = (deptsRes.data ?? []) as Department[];
   const agents = (agentsRes.data ?? []) as Agent[];
@@ -103,7 +115,9 @@ export async function getOfficeData(): Promise<OfficeData> {
     } else if (waiting) {
       task = `${waiting.instruction}（承認待ち）`;
       progress = 100;
-    } else if (queued.length && status === "pause") {
+    } else if (status === "pause" && agent?.paused_reason === "budget") {
+      task = "今月の予算の90%に達したため停止中";
+    } else if (status === "pause") {
       task = "一時停止中";
     } else if (failed) {
       task = `前回の作業は失敗しました：${failed.instruction}`;
@@ -117,6 +131,9 @@ export async function getOfficeData(): Promise<OfficeData> {
       agent: agent?.name ?? "—",
       agentDescription: agent?.description ?? "",
       status,
+      pausedReason: agent?.paused_reason ?? null,
+      monthCostJpy: Number(usage.find((u) => u.agent_id === agent?.id)?.cost_jpy ?? 0),
+      budgetJpy: agent?.monthly_budget_jpy ?? 0,
       task,
       progress,
       todo: queued.map((t) => t.instruction),
@@ -135,6 +152,7 @@ export async function getOfficeData(): Promise<OfficeData> {
     doneCount: doneRes.count ?? 0,
     runningCount: agents.filter((a) => a.status === "run").length,
     hasActiveWork: tasks.some((t) => t.status === "queued" || t.status === "running"),
+    budgetStopped: depts.filter((d) => d.pausedReason === "budget").map((d) => ({ agentId: d.agentId, agent: d.agent, dept: d.name })),
   };
 }
 

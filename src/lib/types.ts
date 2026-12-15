@@ -31,6 +31,7 @@ export interface Agent {
   tools: Record<string, boolean>;
   monthly_budget_jpy: number;
   status: AgentStatus;
+  paused_reason: "user" | "budget" | null;
 }
 
 export interface Task {

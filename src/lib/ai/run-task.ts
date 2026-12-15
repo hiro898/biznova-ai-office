@@ -235,6 +235,8 @@ export async function runTask(admin: SupabaseClient, task: Task) {
         p_output: result.outputTokens,
         p_cost_jpy: estimateCostJpy(getModel(), result.inputTokens, result.outputTokens, result.webSearches),
       });
+      // 予算の90%を超えたら、この成果物は保存したうえで、次の作業から止める
+      await admin.rpc("enforce_budget", { p_agent: agent.id });
     }
 
     const parsed = parseOutput(result.text, task.instruction.slice(0, 40));

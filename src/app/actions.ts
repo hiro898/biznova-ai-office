@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { requireSession } from "@/lib/data";
+import { currentMonth, requireSession } from "@/lib/data";
 import { processQueue } from "@/lib/jobs";
 import { routeByKeywords, routeWithClaude, type RouteCandidate } from "@/lib/ai/route";
 
@@ -83,7 +83,7 @@ export async function submitInstruction(
   const supabase = await createClient();
   const [{ data: depts }, { data: agents }] = await Promise.all([
     supabase.from("departments").select("id, code, name, keywords").order("sort"),
-    supabase.from("agents").select("id, name, department_id, description, status"),
+    supabase.from("agents").select("id, name, department_id, description, status, monthly_budget_jpy"),
   ]);
   const candidates: (RouteCandidate & { deptId: string; status: string })[] = (depts ?? []).flatMap((d) => {
     const a = (agents ?? []).find((x) => x.department_id === d.id);
@@ -100,6 +100,14 @@ export async function submitInstruction(
     candidates.find((c) => c.deptId === selectedDeptId) ??
     candidates[0];
   const t = candidates.find((c) => c.agentId === target.agentId)!;
+  const budget = (agents ?? []).find((a) => a.id === t.agentId)?.monthly_budget_jpy ?? 0;
+  const { data: usage } = await supabase
+    .from("usage")
+    .select("cost_jpy")
+    .eq("agent_id", t.agentId)
+    .eq("month", currentMonth())
+    .maybeSingle();
+  const overBudget = Number(usage?.cost_jpy ?? 0) >= budget * 0.9;
 
   const { error } = await supabase.rpc("create_task", { p_agent: t.agentId, p_instruction: instruction });
   if (error) return { ok: false, message: `指示を登録できませんでした：${error.message}` };
@@ -108,8 +116,9 @@ export async function submitInstruction(
   after(() => processQueue());
 
   revalidatePath("/", "layout");
-  const message =
-    t.status === "idle"
+  const message = overBudget
+    ? `${t.agent}（${t.name}）は今月の予算の90%に達しているため、「${instruction}」は予定に入れました。予算を見直して再開すると始めます。`
+    : t.status === "idle"
       ? `${t.agent}（${t.name}）が「${instruction}」に着手します。`
       : t.status === "pause"
         ? `${t.agent}（${t.name}）は一時停止中です。「${instruction}」を予定に追加しました。`
@@ -176,9 +185,14 @@ export async function setAgentPaused(agentId: string, paused: boolean): Promise<
   if (!z.uuid().safeParse(agentId).success) return { ok: false, message: "入力が正しくありません。" };
   const supabase = await createClient();
   const { error } = await supabase.rpc("set_agent_paused", { p_agent: agentId, p_paused: paused });
-  if (error) return { ok: false, message: error.message };
+  if (error) {
+    if (error.message.includes("over budget")) {
+      return { ok: false, message: "今月の予算の90%に達しているため再開できません。設定で予算を見直してください。" };
+    }
+    return { ok: false, message: error.message };
+  }
   if (!paused) after(() => processQueue());
-  revalidatePath("/", "layout");
+  // 画面の更新は呼び出し側（router.refresh）と Realtime に任せる
   return { ok: true, message: paused ? "一時停止しました。" : "再開しました。" };
 }
 
@@ -203,4 +217,49 @@ export async function saveKpi(_prev: ActionResult | null, formData: FormData): P
   if (error) return { ok: false, message: error.message.includes("owner") ? "経営指標を変えられるのはオーナーだけです。" : error.message };
   revalidatePath("/", "layout");
   return { ok: true, message: "保存しました。" };
+}
+
+// ---------------------------------------------------------------------------
+// AI社員の設定（SPEC §4-3）
+// ---------------------------------------------------------------------------
+
+const SettingsSchema = z.object({
+  agentId: z.uuid(),
+  systemPrompt: z.string().trim().min(1, "役割と指示を入力してください。").max(8000, "役割と指示は8000文字以内にしてください。"),
+  autonomy: z.enum(["every", "important", "auto"]),
+  budget: z.number({ error: "予算を数字で入力してください。" })
+    .int("予算は円単位の整数で入力してください。")
+    .min(0, "予算は0円以上にしてください。")
+    .max(10_000_000, "予算は1000万円以下にしてください。"),
+});
+
+export async function saveAgentSettings(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  await requireSession();
+  const parsed = SettingsSchema.safeParse({
+    agentId: formData.get("agentId"),
+    systemPrompt: String(formData.get("systemPrompt") ?? ""),
+    autonomy: formData.get("autonomy"),
+    budget: (() => {
+      const v = String(formData.get("budget") ?? "").replace(/[,¥\s円]/g, "");
+      return v === "" ? NaN : Number(v);
+    })(),
+  });
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "入力が正しくありません。" };
+  const { agentId, systemPrompt, autonomy, budget } = parsed.data;
+  const tools = Object.fromEntries(["web_search", "drive", "slack", "accounting"].map((k) => [k, formData.get(`tool_${k}`) === "on"]));
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("update_agent_settings", {
+    p_agent: agentId,
+    p_system_prompt: systemPrompt,
+    p_autonomy: autonomy,
+    p_tools: tools,
+    p_budget: budget,
+  });
+  if (error) {
+    if (error.message.includes("only the owner")) return { ok: false, message: "AI社員の設定を変えられるのはオーナーだけです。" };
+    return { ok: false, message: `保存できませんでした：${error.message}` };
+  }
+  revalidatePath("/", "layout");
+  return { ok: true, message: "設定を保存しました。" };
 }

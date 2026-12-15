@@ -82,4 +82,39 @@ run("RLS", () => {
     const { error } = await a.rpc("decide_approval", { p_approval: "00000000-0000-0000-0000-000000000000", p_decision: "revise", p_comment: "" });
     expect(error).not.toBeNull();
   });
+
+  it("他社のAI社員の設定は変えられない", async () => {
+    const { data: agentsA } = await a.from("agents").select("id").limit(1);
+    const { error } = await b.rpc("update_agent_settings", { p_agent: agentsA![0].id, p_system_prompt: "x", p_autonomy: "auto", p_tools: {}, p_budget: 1 });
+    expect(error?.message).toContain("agent not found");
+  });
+
+  it("設定の保存：知らないツールは捨て、任せる範囲は3つだけ", async () => {
+    const { data: ag } = await a.from("agents").select("id").eq("name", "NOVA").single();
+    const bad = await a.rpc("update_agent_settings", { p_agent: ag!.id, p_system_prompt: "x", p_autonomy: "yolo", p_tools: {}, p_budget: 1000 });
+    expect(bad.error).not.toBeNull();
+    const ok = await a.rpc("update_agent_settings", { p_agent: ag!.id, p_system_prompt: "方針", p_autonomy: "important", p_tools: { web_search: true, rm_rf: true }, p_budget: 1000 });
+    expect(ok.error).toBeNull();
+    const { data } = await a.from("agents").select("autonomy, tools, monthly_budget_jpy").eq("id", ag!.id).single();
+    expect(data).toEqual({ autonomy: "important", tools: { web_search: true, drive: false, slack: false, accounting: false }, monthly_budget_jpy: 1000 });
+  });
+
+  it("予算の90%で止まり、再開もできない", async () => {
+    const admin = createClient(URL, SERVICE, { auth: { persistSession: false } });
+    const { data: ag } = await a.from("agents").select("id, company_id").eq("name", "MIRA").single();
+    await admin.rpc("record_usage", { p_agent: ag!.id, p_input: 1, p_output: 1, p_cost_jpy: 2700 }); // 3000円の90%
+    await a.rpc("create_task", { p_agent: ag!.id, p_instruction: "採用計画" });
+    // 他社のタスクが先に取り出されることがあるので、空になるまで取り出す
+    for (let i = 0; i < 10; i++) {
+      const { data } = await admin.rpc("claim_next_task");
+      if (!data?.length) break;
+      expect(data[0].agent_id).not.toBe(ag!.id);
+    }
+    const { data: after } = await a.from("agents").select("status, paused_reason").eq("id", ag!.id).single();
+    expect(after).toEqual({ status: "pause", paused_reason: "budget" });
+    const resume = await a.rpc("set_agent_paused", { p_agent: ag!.id, p_paused: false });
+    expect(resume.error?.message).toContain("over budget");
+    const { data: log } = await a.from("activity_log").select("text").eq("kind", "error");
+    expect(log!.some((l) => l.text.includes("MIRA") && l.text.includes("90%"))).toBe(true);
+  });
 });
