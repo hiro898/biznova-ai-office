@@ -51,12 +51,12 @@ async function Integrations({ searchParams }: { searchParams: PageProps<"/settin
         </p>
       </div>
       {error && (
-        <p role="alert" className="m-0 rounded-xl border border-danger/50 bg-panel p-3 text-[13px] text-danger">
+        <p role="alert" className="glass m-0 rounded-xl !border-danger/50 p-3 text-[13px] text-danger">
           {ERRORS[error] ?? ERRORS.failed}
         </p>
       )}
       {connected && rows.has(connected as Provider) && (
-        <p role="status" className="m-0 rounded-xl border border-line bg-panel p-3 text-[13px]">
+        <p role="status" className="glass m-0 rounded-xl !border-accent/40 p-3 text-[13px] text-link-hi">
           {getProvider(connected as Provider).name}と接続しました。
         </p>
       )}
@@ -65,7 +65,7 @@ async function Integrations({ searchParams }: { searchParams: PageProps<"/settin
         const row = rows.get(p);
         const configured = isConfigured(cfg);
         return (
-          <section key={p} aria-labelledby={`int-${p}`} className="rounded-2xl border border-line bg-panel p-5">
+          <section key={p} aria-labelledby={`int-${p}`} className="glass animate-rise rounded-2xl p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
                 <h3 id={`int-${p}`} className="m-0 text-[15px] font-bold">
@@ -75,10 +75,11 @@ async function Integrations({ searchParams }: { searchParams: PageProps<"/settin
                 <p className="m-0 mt-0.5 text-[11px] text-sub">使う場所：{INFO[p].uses}</p>
               </div>
               <span
-                className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
-                  !row ? "bg-bg text-sub" : row.status === "error" ? "bg-bg text-danger" : "bg-bg text-accent"
+                className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ${
+                  !row ? "bg-white/[0.03] text-sub ring-white/10" : row.status === "error" ? "bg-danger/10 text-danger ring-danger/30" : "bg-accent/10 text-link ring-accent/30"
                 }`}
               >
+                <span className={`size-1.5 rounded-full ${!row ? "bg-sub" : row.status === "error" ? "bg-danger" : "animate-pulse-ring bg-accent text-accent"}`} />
                 {!row ? "未接続" : row.status === "error" ? "要再接続" : "接続中"}
               </span>
             </div>
@@ -110,7 +111,7 @@ async function Integrations({ searchParams }: { searchParams: PageProps<"/settin
                   // ページ遷移で OAuth の画面へ進むので、リンクにする（prefetch しない）
                   <a
                     href={`/api/integrations/${p}/connect`}
-                    className="flex min-h-10 items-center rounded-lg bg-accent px-4 text-xs font-bold text-accent-ink no-underline hover:text-accent-ink"
+                    className="ai-btn min-h-10 px-4 text-xs"
                   >
                     {row ? "接続し直す" : "接続する"}
                   </a>

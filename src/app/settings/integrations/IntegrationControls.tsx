@@ -11,7 +11,7 @@ export function DisconnectButton({ provider, name }: { provider: string; name: s
       <button
         type="button"
         onClick={() => setConfirming(true)}
-        className="min-h-10 rounded-lg border border-line-strong px-4 text-xs text-ink-3 hover:text-ink"
+        className="ai-btn-ghost min-h-10 px-4 text-xs"
       >
         連携を外す
       </button>
@@ -21,10 +21,10 @@ export function DisconnectButton({ provider, name }: { provider: string; name: s
     <form action={action} className="flex flex-wrap items-center gap-2">
       <input type="hidden" name="provider" value={provider} />
       <span className="text-xs">{name}との連携を外しますか？保存した接続情報も消します。</span>
-      <button type="submit" disabled={pending} className="min-h-10 rounded-lg bg-danger px-4 text-xs font-bold text-accent-ink">
+      <button type="submit" disabled={pending} className="min-h-10 rounded-xl bg-danger px-4 text-xs font-bold text-accent-ink">
         外す
       </button>
-      <button type="button" onClick={() => setConfirming(false)} className="min-h-10 rounded-lg border border-line-strong px-4 text-xs text-ink-3">
+      <button type="button" onClick={() => setConfirming(false)} className="ai-btn-ghost min-h-10 px-4 text-xs">
         やめる
       </button>
       {state && !state.ok && (
@@ -46,7 +46,7 @@ export function FreeeCompanySelect(props: { companies: { id: number; name: strin
           name="freee_company_id"
           defaultValue={props.current ?? ""}
           disabled={props.disabled}
-          className="h-10 rounded-lg border border-line-strong bg-bg px-3 text-sm text-ink"
+          className="ai-field h-10 px-3 text-sm"
         >
           {props.companies.map((c) => (
             <option key={c.id} value={c.id}>
@@ -56,7 +56,7 @@ export function FreeeCompanySelect(props: { companies: { id: number; name: strin
         </select>
       </label>
       {!props.disabled && (
-        <button type="submit" disabled={pending} className="min-h-10 rounded-lg border border-line-strong px-4 text-xs text-ink-3 hover:text-ink">
+        <button type="submit" disabled={pending} className="ai-btn-ghost min-h-10 px-4 text-xs">
           この事業所にする
         </button>
       )}

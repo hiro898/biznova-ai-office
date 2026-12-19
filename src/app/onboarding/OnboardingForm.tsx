@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { createCompany } from "@/app/actions";
 
-const field = "rounded-[10px] border border-line-strong bg-bg px-4 text-sm text-ink";
+const field = "ai-field px-4 text-sm";
 
 export function OnboardingForm() {
   const [state, action, pending] = useActionState(createCompany, null);
@@ -21,7 +21,7 @@ export function OnboardingForm() {
         会社の説明（事業内容、お客様、大事にしていること など）
         <textarea name="profile" rows={5} maxLength={4000} className={`resize-y py-3 leading-relaxed ${field}`} />
       </label>
-      <button type="submit" disabled={pending} className="h-12 rounded-[10px] bg-accent text-sm font-bold text-accent-ink disabled:opacity-60">
+      <button type="submit" disabled={pending} className="ai-btn h-12 text-sm">
         {pending ? "準備中…" : "オフィスを開く"}
       </button>
       {state && !state.ok && (

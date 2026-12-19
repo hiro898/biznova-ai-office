@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireSession } from "@/lib/data";
-import { Logo } from "@/components/Logo";
+import { SubHeader } from "@/components/SubHeader";
+import { AgentOrb } from "@/components/status";
 import { Markdown } from "@/components/Markdown";
 import type { Approval, Deliverable, Task } from "@/lib/types";
 import { DecisionForm } from "./DecisionForm";
@@ -58,33 +59,32 @@ export default async function ApprovalPage({ params }: PageProps<"/approvals/[id
 
   return (
     <div className="min-h-screen">
-      <header className="flex flex-wrap items-center gap-4 border-b border-line-soft bg-chrome px-4 py-3.5 sm:px-7">
-        <Link href="/" className="flex min-h-11 items-center gap-2 rounded-[10px] border border-line px-3.5 text-[13px] text-ink-3 no-underline hover:text-ink">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-            <path d="M15 18l-6-6 6-6" />
-          </svg>
-          オフィスに戻る
-        </Link>
-        <Logo size={22} />
-        <span className="font-display text-base font-bold tracking-[0.14em]">BIZNOVA</span>
-        <span className="text-[13px] text-sub">承認レビュー</span>
-      </header>
+      <SubHeader backHref="/" backLabel="オフィスに戻る" title="承認レビュー" />
 
       <main className="mx-auto box-border flex max-w-[1280px] flex-wrap gap-7 px-4 py-8 sm:px-7">
         <section className="flex min-w-0 flex-[999_1_560px] flex-col gap-5">
           <div className="flex flex-col gap-2">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full border px-2.5 py-[3px] text-[11px]" style={{ color: st.color, borderColor: st.color }}>
+              <span
+                className="flex items-center gap-1.5 rounded-full px-2.5 py-[3px] text-[11px]"
+                style={{ color: st.color, background: `color-mix(in oklab, ${st.color} 12%, transparent)`, boxShadow: `inset 0 0 0 1px color-mix(in oklab, ${st.color} 35%, transparent)` }}
+              >
+                <span className="size-1.5 rounded-full" style={{ background: st.color }} />
                 {st.label}
               </span>
               <span className="text-xs text-sub">
                 {deptName} · 担当AI {agentName} · 第{deliverable.version}版
               </span>
             </div>
-            <h1 className="m-0 text-[28px] leading-snug font-bold">{deliverable.title}</h1>
-            <p className="m-0 leading-relaxed text-ink-4">
-              指示：「{t.instruction}」。{agentName}が作った成果物です。中身を確認して、承認するか修正を依頼してください。
-            </p>
+            <h1 className="m-0 text-[28px] leading-snug font-bold tracking-tight sm:text-[32px]">{deliverable.title}</h1>
+            <div className="mt-1 flex items-start gap-3 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-3.5">
+              <AgentOrb name={agentName} status="idle" size={36} />
+              <p className="m-0 text-[13px] leading-relaxed text-ink-4">
+                <span className="text-ink-2">指示：「{t.instruction}」</span>
+                <br />
+                {agentName}が作った成果物です。中身を確認して、承認するか修正を依頼してください。
+              </p>
+            </div>
             {notes.revision_comment && (
               <p className="m-0 text-[13px] text-ink-4">
                 第{notes.revision_of}版への修正依頼：「{notes.revision_comment}」を反映した版です。
@@ -92,12 +92,17 @@ export default async function ApprovalPage({ params }: PageProps<"/approvals/[id
             )}
           </div>
 
-          <article className="rounded-[14px] border border-line bg-panel p-5 sm:p-6">
+          <article className="glass rounded-2xl p-5 sm:p-7">
             <Markdown>{deliverable.body_md}</Markdown>
           </article>
 
-          <div className="rounded-[14px] border border-dashed border-line-strong bg-chrome p-5">
-            <h2 className="m-0 mb-3 text-[15px] font-bold">{agentName}の作業メモ</h2>
+          <div className="rounded-2xl border border-dashed border-white/[0.14] bg-white/[0.015] p-5">
+            <h2 className="m-0 mb-3 flex items-center gap-2 text-[15px] font-bold">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="size-3.5 text-link">
+                <path d="M12 2.5c.4 4.6 2.9 7.1 7.5 7.5-4.6.4-7.1 2.9-7.5 7.5-.4-4.6-2.9-7.1-7.5-7.5 4.6-.4 7.1-2.9 7.5-7.5z" />
+              </svg>
+              {agentName}の作業メモ
+            </h2>
             {notes.mock && (
               <p className="m-0 mb-2 text-[13px] text-approve">試作モード（AI_MOCK）の応答です。Claude は呼ばれていません。</p>
             )}
@@ -152,12 +157,12 @@ export default async function ApprovalPage({ params }: PageProps<"/approvals/[id
             taskStatus={t.status}
           />
 
-          <div className="rounded-2xl border border-line bg-panel p-5">
+          <div className="glass rounded-2xl p-5">
             <h2 className="m-0 mb-3 text-[15px] font-bold">承認が必要な理由</h2>
             <p className="m-0 text-[13px] leading-[1.7] text-ink-4">{REASON[approval.required_reason]}</p>
           </div>
 
-          <div className="rounded-2xl border border-line bg-panel p-5">
+          <div className="glass rounded-2xl p-5">
             <h2 className="m-0 mb-3 text-[15px] font-bold">承認したあとの動き</h2>
             <p className="m-0 text-[13px] leading-[1.7] text-ink-4">
               このタスクは完了になり、{agentName}は次の予定に進みます。修正を依頼すると、コメントを読んで同じタスクを作り直します（第
@@ -166,7 +171,7 @@ export default async function ApprovalPage({ params }: PageProps<"/approvals/[id
           </div>
 
           {history.length > 0 && (
-            <div className="rounded-2xl border border-line bg-panel p-5">
+            <div className="glass rounded-2xl p-5">
               <h2 className="m-0 mb-3 text-[15px] font-bold">これまでの版</h2>
               <ul className="m-0 flex list-none flex-col gap-2 p-0 text-[13px]">
                 {history.map((v) => {

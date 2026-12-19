@@ -1,10 +1,9 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { currentMonth, requireSession } from "@/lib/data";
-import { Logo } from "@/components/Logo";
-import { StatusPill } from "@/components/status";
+import { SubHeader } from "@/components/SubHeader";
+import { AgentOrb, StatusPill } from "@/components/status";
 import type { Agent } from "@/lib/types";
 import { AgentSettingsForm } from "./AgentSettingsForm";
 
@@ -30,17 +29,7 @@ export default async function AgentSettingsPage({ params }: PageProps<"/agents/[
 
   return (
     <div className="min-h-screen">
-      <header className="flex flex-wrap items-center gap-4 border-b border-line-soft bg-chrome px-4 py-3.5 sm:px-7">
-        <Link href="/agents" className="flex min-h-11 items-center gap-2 rounded-[10px] border border-line px-3.5 text-[13px] text-ink-3 no-underline hover:text-ink">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-            <path d="M15 18l-6-6 6-6" />
-          </svg>
-          AI社員に戻る
-        </Link>
-        <Logo size={22} />
-        <span className="font-display text-base font-bold tracking-[0.14em]">BIZNOVA</span>
-        <span className="text-[13px] text-sub">AI社員の設定</span>
-      </header>
+      <SubHeader backHref="/agents" backLabel="AI社員に戻る" title="AI社員の設定" />
 
       <main className="mx-auto box-border flex max-w-[1100px] flex-col gap-6 px-4 py-8 sm:px-7">
         <AgentSettingsForm
@@ -62,6 +51,7 @@ export default async function AgentSettingsPage({ params }: PageProps<"/agents/[
             outputTokens: Number(usage?.output_tokens ?? 0),
           }}
           status={<StatusPill status={a.status} />}
+          orb={<AgentOrb name={a.name} status={a.status} size={64} />}
           connected={(integ ?? []).map((r) => r.provider as string)}
         />
       </main>

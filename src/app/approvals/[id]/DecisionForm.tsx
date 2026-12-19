@@ -17,7 +17,7 @@ export function DecisionForm(props: {
 
   if (decided) {
     return (
-      <div className="flex flex-col gap-3 rounded-2xl border border-line bg-panel p-5">
+      <div className="glass flex flex-col gap-3 rounded-2xl p-5">
         <h2 className="m-0 text-base font-bold">判断済み</h2>
         <p className="m-0 text-[13px] leading-relaxed text-ink-4">
           {props.decision === "approved" && "この成果物は承認されました。"}
@@ -34,7 +34,7 @@ export function DecisionForm(props: {
   }
 
   return (
-    <form action={action} className="flex flex-col gap-3.5 rounded-2xl border border-approve-line bg-panel p-5">
+    <form action={action} className="glass flex flex-col gap-3.5 rounded-2xl !border-approve-line p-5 shadow-[0_0_40px_-20px_rgb(245_181_71/0.6)]">
       <h2 className="m-0 text-base font-bold">あなたの判断</h2>
       <input type="hidden" name="approvalId" value={props.approvalId} />
       <label htmlFor="note" className="text-xs text-sub">
@@ -48,12 +48,12 @@ export function DecisionForm(props: {
         value={note}
         onChange={(e) => setNote(e.target.value)}
         placeholder="例：案Aの割引率をもう少し控えめに"
-        className="resize-y rounded-[10px] border border-line-strong bg-bg p-3 text-sm leading-relaxed text-ink"
+        className="ai-field resize-y p-3 text-sm leading-relaxed"
       />
-      <button type="submit" name="decision" value="approved" disabled={pending} className="min-h-12 rounded-[10px] bg-approve text-sm font-bold text-approve-ink disabled:opacity-60">
+      <button type="submit" name="decision" value="approved" disabled={pending} className="min-h-12 rounded-xl bg-gradient-to-br from-[#ffd27a] to-approve text-sm font-bold text-approve-ink shadow-[0_8px_24px_-10px_rgb(245_181_71/0.9)] transition-[filter] hover:brightness-105 disabled:opacity-60">
         承認して進める
       </button>
-      <button type="submit" name="decision" value="revise" disabled={pending} className="min-h-12 rounded-[10px] border border-approve bg-transparent text-sm text-approve disabled:opacity-60">
+      <button type="submit" name="decision" value="revise" disabled={pending} className="min-h-12 rounded-xl border border-approve/60 bg-approve/5 text-sm text-approve transition-colors hover:bg-approve/10 disabled:opacity-60">
         修正を依頼する
       </button>
       <button
@@ -64,7 +64,7 @@ export function DecisionForm(props: {
         onClick={(e) => {
           if (!confirm("却下すると、この案件は終了します。よろしいですか？")) e.preventDefault();
         }}
-        className="min-h-11 rounded-[10px] border border-line-strong bg-transparent text-[13px] text-ink-4 disabled:opacity-60"
+        className="ai-btn-ghost min-h-11 text-[13px] text-ink-4"
       >
         却下する
       </button>

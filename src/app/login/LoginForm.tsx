@@ -17,13 +17,13 @@ export function LoginForm() {
         required
         autoComplete="email"
         placeholder="you@example.com"
-        className="h-12 rounded-[10px] border border-line-strong bg-bg px-4 text-sm text-ink"
+        className="ai-field h-12 px-4 text-sm"
       />
-      <button type="submit" disabled={pending} className="h-12 rounded-[10px] bg-accent text-sm font-bold text-accent-ink disabled:opacity-60">
+      <button type="submit" disabled={pending} className="ai-btn h-12 text-sm">
         {pending ? "送信中…" : "ログイン用リンクを送る"}
       </button>
       {state && (
-        <p role="status" className={`m-0 text-[13px] leading-relaxed ${state.ok ? "text-accent" : "text-danger"}`}>
+        <p role="status" className={`m-0 text-[13px] leading-relaxed ${state.ok ? "text-link" : "text-danger"}`}>
           {state.message}
         </p>
       )}

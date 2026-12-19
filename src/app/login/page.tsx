@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { LoginForm } from "./LoginForm";
-import { Logo } from "@/components/Logo";
+import { AuthCard } from "@/components/AuthCard";
 
 export const metadata = { title: "ログイン | BIZNOVA" };
 
@@ -16,15 +16,11 @@ async function LinkError({ searchParams }: { searchParams: PageProps<"/login">["
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
-    <main className="flex min-h-screen items-center justify-center p-6">
-      <div className="flex w-full max-w-[420px] flex-col gap-6 rounded-2xl border border-line bg-panel p-7">
-        <div className="flex items-center gap-3">
-          <Logo />
-          <span className="font-display text-xl font-bold tracking-[0.14em]">BIZNOVA</span>
-          <span className="text-[13px] text-sub">AIオフィス</span>
-        </div>
+    <AuthCard sub="AIオフィス">
         <div>
-          <h1 className="m-0 text-2xl font-bold">ログイン</h1>
+          <h1 className="m-0 text-[26px] font-bold tracking-tight">
+            <span className="ai-text">ログイン</span>
+          </h1>
           <p className="m-0 mt-2 text-[13px] leading-relaxed text-ink-4">
             メールアドレスにログイン用のリンクを送ります。パスワードはいりません。
           </p>
@@ -33,7 +29,6 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
           <LinkError searchParams={searchParams} />
         </Suspense>
         <LoginForm />
-      </div>
-    </main>
+    </AuthCard>
   );
 }
