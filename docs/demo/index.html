@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BIZNOVA AIオフィス デモ</title>
+<meta name="claude:search" content="BIZNOVA AIオフィスを、ブラウザだけで触れるデモ。AI社員に指示を出すと担当部署に振り分けられ、作業の進み具合が動き、できた成果物を承認・差し戻し・却下できます。暗い背景にオーロラの光とすりガラスのパネルを使った、チャットAI風の業務ダッシュボードです。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#080b11;--panel:rgb(14 21 32/.74);--line:#1f2a3a;--ink:#e6edf5;--ink2:#c7d2e0;--ink3:#b8c4d4;--ink4:#a9b6c7;--sub:#8a97a8;--ph:#6f7c8f;--ac:#6e9bff;--ac2:#a58bff;--ac3:#5fd4ff;--acink:#071022;--link:#9db8ff;--linkhi:#c9d7ff;--ap:#f5b547;--apink:#1a1204;--apline:#3a2e14;--danger:#ff8a8a;--grad:linear-gradient(135deg,var(--ac3),var(--ac) 50%,var(--ac2));--sans:"Noto Sans JP",system-ui,sans-serif;--disp:"Space Grotesk","Noto Sans JP",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{color:var(--ink);font:14px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip;background:radial-gradient(900px 520px at 12% -8%,rgb(110 155 255/.16),transparent 60%),radial-gradient(700px 480px at 92% 0%,rgb(165 139 255/.13),transparent 62%),radial-gradient(800px 600px at 50% 110%,rgb(95 212 255/.07),transparent 60%),var(--bg);background-attachment:fixed}
+a{color:var(--link)}a:hover{color:var(--linkhi)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:where(button,input,textarea,a,select):focus-visible{outline:2px solid var(--link);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+::placeholder{color:var(--ph)}
+.disp{font-family:var(--disp)}
+.sub{color:var(--sub)}
+.glass{background:linear-gradient(180deg,rgb(20 30 48/.72),rgb(12 18 30/.66));border:1px solid rgb(148 170 210/.12);box-shadow:0 1px 0 rgb(255 255 255/.04) inset,0 20px 40px -24px rgb(0 0 0/.6);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);border-radius:16px}
+.ai-text{background:linear-gradient(90deg,var(--ac3),var(--ac) 40%,var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.shimmer{background:linear-gradient(90deg,var(--ink2) 0%,var(--ink2) 40%,#fff 50%,var(--ink2) 60%,var(--ink2) 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 2.4s linear infinite}
+@keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+@keyframes ring{0%{box-shadow:0 0 0 0 color-mix(in oklab,currentColor 55%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@property --flow{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes flow{to{--flow:360deg}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;background:var(--grad);color:var(--acink);font-weight:700;min-height:44px;padding:0 20px;box-shadow:0 8px 24px -10px rgb(110 155 255/.85),0 1px 0 rgb(255 255 255/.25) inset;text-decoration:none;transition:filter .2s,transform .1s}
+.btn:hover{filter:brightness(1.1);color:var(--acink)}.btn:active{transform:scale(.98)}.btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;border:1px solid rgb(148 170 210/.16);background:rgb(255 255 255/.03);color:var(--ink3);min-height:40px;padding:0 14px;font-size:13px;text-decoration:none;transition:background .2s,color .2s}
+.ghost:hover{background:rgb(255 255 255/.07);color:var(--ink)}
+.field{border-radius:12px;border:1px solid rgb(148 170 210/.16);background:rgb(6 9 15/.6);color:var(--ink);font-size:16px;padding:10px 14px;width:100%;transition:border-color .2s,box-shadow .2s}
+.field:focus{outline:none;border-color:rgb(110 155 255/.7);box-shadow:0 0 0 4px rgb(110 155 255/.15)}
+.apbtn{border:0;border-radius:12px;min-height:40px;background:linear-gradient(135deg,#ffd27a,var(--ap));color:var(--apink);font-weight:700;box-shadow:0 8px 24px -10px rgb(245 181 71/.9)}
+.apghost{border-radius:12px;min-height:40px;border:1px solid rgb(245 181 71/.6);background:rgb(245 181 71/.05);color:var(--ap)}
+.pill{display:inline-flex;align-items:center;gap:6px;flex:none;border-radius:99px;padding:3px 10px;font-size:11px;white-space:nowrap}
+.dot{width:6px;height:6px;border-radius:50%;flex:none}
+.live{animation:ring 2.2s cubic-bezier(.2,.6,.3,1) infinite}
+/* header / nav */
+header.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;padding:12px 28px;border-bottom:1px solid rgb(255 255 255/.06);background:rgb(8 11 17/.62);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);position:sticky;top:0;z-index:30}
+.brand{display:flex;align-items:center;gap:12px}
+.brand b{font-family:var(--disp);font-size:20px;letter-spacing:.14em}
+.tag{border:1px solid rgb(110 155 255/.3);background:rgb(110 155 255/.1);color:var(--link);border-radius:6px;padding:1px 6px;font:700 10px var(--disp);letter-spacing:.12em}
+.co{border-left:1px solid var(--line);padding-left:12px;color:var(--sub);font-size:13px}
+.hr{display:flex;align-items:center;gap:12px}
+.chip{display:flex;align-items:center;gap:8px;border:1px solid rgb(255 255 255/.08);background:rgb(255 255 255/.03);border-radius:99px;padding:6px 12px;font-size:12px;color:var(--ink3)}
+.bell{position:relative;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;border:1px solid rgb(255 255 255/.08);background:rgb(255 255 255/.03);color:var(--ink3)}
+.badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:99px;background:var(--ap);color:var(--apink);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px;box-shadow:0 0 12px rgb(245 181 71/.5)}
+.ceo{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--linkhi);background:linear-gradient(135deg,rgb(95 212 255/.3),rgb(110 155 255/.3),rgb(165 139 255/.3));box-shadow:0 0 0 1px rgb(255 255 255/.1)}
+.wrap{display:flex}
+nav.side{width:220px;flex:none;display:flex;flex-direction:column;gap:4px;padding:24px 16px;border-right:1px solid rgb(255 255 255/.06);background:rgb(8 11 17/.4);position:sticky;top:69px;height:calc(100vh - 69px)}
+nav.side a{position:relative;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border-radius:12px;color:var(--ink4);text-decoration:none;font-weight:500;white-space:nowrap}
+nav.side a:hover{background:rgb(255 255 255/.04);color:var(--ink)}
+nav.side a[aria-current]{background:linear-gradient(90deg,rgb(110 155 255/.2),rgb(165 139 255/.1));color:var(--ink);box-shadow:0 0 0 1px rgb(110 155 255/.25)}
+nav.side a[aria-current]::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:3px;background:linear-gradient(var(--ac3),var(--ac2))}
+nav.side a[aria-current] svg{color:var(--link)}
+.reset{margin-top:auto;font-size:12px}
+main.m{flex:1;display:flex;flex-wrap:wrap;align-content:flex-start;gap:24px;padding:28px}
+.col{flex:999 1 560px;display:flex;flex-direction:column;gap:24px}
+aside.as{flex:1 1 300px;display:flex;flex-direction:column;gap:20px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid rgb(110 155 255/.25);background:rgb(110 155 255/.1);border-radius:99px;padding:4px 12px;font:11px var(--disp);letter-spacing:.2em;color:var(--link);margin-bottom:12px}
+h1.hello{font-size:clamp(26px,3.4vw,34px);line-height:1.3;letter-spacing:-.01em}
+.demo-note{font-size:12px;color:var(--sub);margin-top:8px}
+/* composer */
+.comp{position:relative;isolation:isolate;border-radius:24px}
+.comp::before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;padding:1px;background:conic-gradient(from var(--flow),rgb(110 155 255/.15),var(--ac3),var(--ac),var(--ac2),rgb(165 139 255/.15) 60%,rgb(110 155 255/.15));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.55;animation:flow 8s linear infinite;transition:opacity .3s}
+.comp:focus-within::before{opacity:1}
+.comp textarea{display:block;width:100%;min-height:64px;max-height:220px;resize:none;border:0;background:transparent;padding:20px 20px 8px;font-size:16px;line-height:1.6;outline:none}
+.comp .bar{display:flex;align-items:center;gap:8px;padding:0 12px 12px 16px}
+.hint{font:11px var(--disp);color:var(--ph)}.bar>.chip{margin-right:auto}
+.send{width:44px;height:44px;flex:none;border:0;border-radius:50%;background:var(--grad);color:var(--acink);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px -6px rgb(110 155 255/.8)}
+.send:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{display:flex;align-items:center;gap:8px;min-height:36px;border-radius:99px;border:1px solid rgb(255 255 255/.08);background:rgb(255 255 255/.03);padding:0 14px;font-size:12px;color:var(--ink3)}
+.chips button:hover{border-color:rgb(110 155 255/.4);background:rgb(110 155 255/.1);color:var(--ink)}
+/* floor */
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.sec-h h2{font-size:18px}
+.floor{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.card{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:12px;min-height:176px;padding:20px;text-align:left;animation:rise .5s cubic-bezier(.2,.7,.2,1) both;transition:transform .3s,box-shadow .3s}
+.card:hover{transform:translateY(-2px)}
+.card[aria-pressed=true]{box-shadow:0 0 0 2px rgb(110 155 255/.7),0 0 40px -12px rgb(110 155 255/.7)}
+.card .glow{position:absolute;top:-64px;right:-64px;width:160px;height:160px;border-radius:50%;background:radial-gradient(closest-side,rgb(110 155 255/.5),transparent);filter:blur(30px);opacity:.6;pointer-events:none}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nm{font-size:16px;font-weight:700;line-height:1.25}
+.code{font:10px var(--disp);letter-spacing:.16em;color:var(--sub);margin-top:4px}
+.task{font-size:13px;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.prog{margin-top:auto;display:flex;align-items:center;gap:10px}
+.track{flex:1;height:6px;border-radius:99px;background:rgb(255 255 255/.06);overflow:hidden}
+.fill{position:relative;height:100%;border-radius:99px;transition:width .5s}
+.fill.run::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgb(255 255 255/.55),transparent);background-size:200% 100%;animation:shimmer 2.4s linear infinite}
+.pct{min-width:32px;text-align:right;font:11px var(--disp);color:var(--sub)}
+/* orb */
+.orb{position:relative;display:inline-flex;flex:none;border-radius:50%}
+.orb .spin{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 40%,var(--ac3),var(--ac),var(--ac2),transparent 95%);animation:spin 6s linear infinite}
+.orb .in{position:absolute;inset:2px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 10px var(--disp);letter-spacing:.05em;color:var(--linkhi);background:radial-gradient(circle at 30% 25%,#1b2840,#0d1526 70%);box-shadow:inset 0 0 0 1px rgb(148 170 210/.18)}
+.orb.on .in{background:radial-gradient(circle at 30% 25%,#243a66,#0d1526 70%);box-shadow:none}
+/* side panels */
+.pn{padding:20px}
+.pn h3{font-size:15px}
+.lbl{font:10px var(--disp);letter-spacing:.2em;color:var(--sub);margin-bottom:12px}
+.box{border:1px solid rgb(255 255 255/.06);background:rgb(255 255 255/.025);border-radius:12px;padding:12px}
+.todo{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.todo li{display:flex;gap:10px;font-size:13px;color:var(--ink2)}
+.todo li::before{content:"";width:6px;height:6px;margin-top:8px;border-radius:50%;flex:none;background:linear-gradient(135deg,var(--ac3),var(--ac2))}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kpis .v{font:700 20px var(--disp);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpis .k{font-size:11px;color:var(--sub)}
+.linkbtn{border:0;background:none;color:var(--link);font-size:12px;min-height:32px;padding:0 8px}
+.appr{border-color:var(--apline)!important}
+.aitem{display:flex;flex-direction:column;gap:10px}
+.two{display:flex;gap:8px}.two>*{flex:1}
+.cnt{border-radius:99px;background:rgb(245 181 71/.15);color:var(--ap);font-size:12px;padding:2px 8px}
+/* lists */
+.agent-row{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:16px 18px}
+.log{list-style:none;margin:0;padding:0}
+.log li{display:flex;gap:16px;padding:12px 18px;border-bottom:1px solid rgb(255 255 255/.05);font-size:13px}
+.log li:last-child{border-bottom:0}
+.log time{flex:none;font-family:var(--disp);color:var(--sub)}
+.log .kd{flex:none;font-size:11px;color:var(--sub);line-height:20px;width:4.5em}
+/* sub pages */
+header.subh{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:12px 28px;border-bottom:1px solid rgb(255 255 255/.06);background:rgb(8 11 17/.62);backdrop-filter:blur(20px);position:sticky;top:0;z-index:30}
+.page{max-width:1240px;margin:0 auto;padding:32px 28px;display:flex;flex-wrap:wrap;gap:24px}
+.radio{display:flex;align-items:flex-start;gap:14px;width:100%;text-align:left;border-radius:12px;border:1px solid rgb(148 170 210/.25);background:rgb(255 255 255/.02);padding:14px 16px}
+.radio[aria-checked=true]{border-color:var(--ac);background:rgb(110 155 255/.1);box-shadow:0 0 24px -10px rgb(110 155 255/.8)}
+.rd{width:18px;height:18px;margin-top:2px;flex:none;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;color:rgb(148 170 210/.4)}
+.radio[aria-checked=true] .rd{color:var(--ac)}
+.radio[aria-checked=true] .rd::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--ac)}
+.sw{width:48px;height:28px;flex:none;border:0;border-radius:99px;padding:3px;display:flex;background:rgb(148 170 210/.2);transition:background .2s}
+.sw::after{content:"";width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.4)}
+.sw[aria-checked=true]{background:var(--grad);justify-content:flex-end;box-shadow:0 0 16px -4px rgb(110 155 255/.8)}
+.md{color:var(--ink2);line-height:1.8}.md>*+*{margin-top:.8em}
+.md h2{color:var(--ink);font-size:17px;margin-top:1.2em}.md h2:first-child{margin-top:0}
+.md ul{padding-left:1.4em;margin-bottom:0}
+.md table{border-collapse:collapse;width:100%}.md th,.md td{border:1px solid rgb(148 170 210/.14);padding:6px 10px;text-align:left}.md th{background:rgb(110 155 255/.08);color:var(--ink)}
+.md strong{color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;padding:12px 18px;border-radius:14px;font-size:13px;display:flex;align-items:center;gap:8px;animation:rise .3s both;max-width:calc(100vw - 32px)}
+.err{color:var(--danger)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:860px){
+  header.top,header.subh{position:static;padding:12px 16px}
+  .wrap{flex-direction:column}
+  nav.side{position:static;width:auto;height:auto;flex-direction:row;padding:10px 12px;border-right:0;border-bottom:1px solid rgb(255 255 255/.06);overflow-x:auto}
+  nav.side a{flex:1;justify-content:center;padding:0 8px;font-size:13px;gap:6px}
+  nav.side a[aria-current]::before{display:none}
+  .reset{margin:0}
+  main.m,.page{padding:16px}
+  .co,.hint,.narrow-hide,nav.side a svg{display:none}
+  .q{display:block}
+  .floor{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.shimmer{color:var(--ink2);background:none}}
+</style>
+</head>
+<body>
+<div id="app"><p class="sub" style="padding:40px;text-align:center">読み込み中…</p></div>
+<div id="toast" aria-live="polite"></div>
+<script>
+{
+const SP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" width="12" height="12"><path d="M12 2.5c.4 4.6 2.9 7.1 7.5 7.5-4.6.4-7.1 2.9-7.5 7.5-.4-4.6-2.9-7.1-7.5-7.5 4.6-.4 7.1-2.9 7.5-7.5z"/></svg>';
+const ic = (d, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const LOGO = '<svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse"><stop stop-color="#5fd4ff"/><stop offset=".5" stop-color="#6e9bff"/><stop offset="1" stop-color="#a58bff"/></linearGradient></defs><rect x="1" y="1" width="26" height="26" rx="8" fill="url(#lg)" fill-opacity=".14" stroke="url(#lg)" stroke-width="1.6"/><path d="M8 19 L14 8 L20 19 M10.5 15 H17.5" stroke="url(#lg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const yen = (n) => n == null ? "未入力" : "¥" + Math.round(n).toLocaleString("ja-JP");
+const yenS = (n) => n == null ? "未入力" : Math.abs(n) >= 1e8 ? "¥" + (n / 1e8).toLocaleString("ja-JP", { maximumFractionDigits: 1 }) + "億" : Math.abs(n) >= 1e6 ? "¥" + (n / 1e4).toLocaleString("ja-JP", { maximumFractionDigits: 1 }) + "万" : yen(n);
+const hm = (t) => new Date(t).toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" });
+const md = (t) => new Date(t).toLocaleDateString("ja-JP", { month: "numeric", day: "numeric" });
+
+const ST = { run: ["稼働中", "var(--ac)"], wait: ["承認待ち", "var(--ap)"], idle: ["待機中", "var(--sub)"], pause: ["一時停止", "var(--sub)"] };
+const pill = (s) => { const [l, c] = ST[s]; return `<span class="pill" style="color:${c};background:color-mix(in oklab,${c} 12%,transparent);box-shadow:inset 0 0 0 1px color-mix(in oklab,${c} 35%,transparent)"><span class="dot ${s === "run" ? "live" : ""}" style="background:${c}"></span>${l}</span>`; };
+const orb = (n, s, z = 40) => `<span class="orb ${s === "run" ? "on" : ""}" style="width:${z}px;height:${z}px">${s === "run" ? '<span class="spin"></span>' : ""}<span class="in">${esc(n)}</span></span>`;
+
+const MONEY = ["支払", "振込", "振り込", "送金", "決済", "購入", "発注", "契約", "出稿", "請求", "値引", "返金"];
+const EXTERNAL = ["送信", "送付", "メールを送", "投稿", "公開", "掲載", "プレスリリース", "告知", "配信", "求人"];
+const REASON = { policy: "任せる範囲が「毎回あなたが承認」のため", money: "お金が動く作業のため（どの設定でも承認が必要）", external: "社外に出す成果物のため（どの設定でも承認が必要）" };
+const LEVELS = [["every", "毎回あなたが承認", "成果物はすべて承認待ちになります。始めのうちにおすすめです。"], ["important", "大事なことだけ承認", "お金が動く作業と、社外に出す文章だけ承認を求めます。"], ["auto", "ほぼ任せる", "予算の範囲内なら自分で進め、結果を報告します。お金が動く作業と社外に出す作業は、この設定でも必ず承認を求めます。"]];
+const TOOLS = [["web_search", "Web検索", "公開情報の調査"], ["drive", "Googleドライブ", "社内資料の検索と読み込み（読み取りのみ）", "google_drive"], ["slack", "Slack", "公開チャンネルの検索（読み取りのみ・投稿しない）", "slack"], ["accounting", "会計ソフト（freee）", "損益の参照（読み取りのみ）", "freee"]];
+const INTEG = [["google_drive", "Googleドライブ", "社内資料を検索して読みます（読み取りのみ）。", "AI社員の「Googleドライブ」ツール"], ["slack", "Slack", "公開チャンネルのメッセージを検索します。投稿はしません。", "AI社員の「Slack」ツール"], ["freee", "freee", "損益計算書を読み、経営指標の売上と営業利益に入れます（読み取りのみ）。", "経営指標、AI社員の「会計ソフト」ツール"]];
+const KIND = { instruction: "指示", start: "着手", complete: "完了", approve: "承認", revise: "差し戻し", reject: "却下", info: "お知らせ" };
+const CHIPS = [["財務で週次レポートを作成", '<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>'], ["マーケで競合を調査", '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>'], ["人事で採用計画を見直す", '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/>']];
+const STEPS = ["指示を読み、必要な情報を整理しています", "関連する資料と数字を集めています", "要点をまとめ、構成を組み立てています", "成果物を書いています", "見直しと仕上げをしています"];
+
+const D = (id, code, name, agent, kw, desc, task, todo) => ({ id, code, name, agent, kw, desc, status: "idle", task: task || "待機中", progress: 0, todo: todo || [], autonomy: "every", tools: { web_search: true }, budget: 5000, cost: 0, paused: null, prompt: `あなたは${name}のAI社員 ${agent} です。\n・推測と事実を分けて書く\n・お金が動く判断は提案にとどめ、必ずCEOの承認を取る` });
+
+function fresh() {
+  const t = Date.now();
+  const depts = [
+    D("strategy", "STRATEGY", "経営企画室", "NOVA", ["経営", "企画", "戦略", "計画", "事業計画"], "経営企画の担当。事業計画、市場調査、役員会資料を担当します。"),
+    D("sales", "SALES", "営業部", "KAI", ["営業", "顧客", "提案", "商談", "見込み客"], "営業の担当。見込み客の整理、提案書、フォローメールの下書きを担当します。"),
+    D("marketing", "MARKETING", "マーケティング部", "LUMA", ["マーケ", "広告", "SNS", "キャンペーン", "競合", "宣伝"], "マーケティングの担当。キャンペーンの企画、SNS、広告文を担当します。"),
+    D("finance", "FINANCE", "財務部", "ORIN", ["財務", "予算", "経費", "資金", "会計", "レポート", "収支"], "財務の担当。収支の集計、資金繰り、経費のチェックを担当します。"),
+    D("people", "PEOPLE", "人事部", "MIRA", ["人事", "採用", "評価", "研修", "求人"], "人事の担当。採用計画、求人票、評価制度、研修を担当します。"),
+    D("product", "PRODUCT", "開発部", "ZEN", ["開発", "機能", "プロダクト", "仕様", "バグ", "リリース"], "開発の担当。仕様書、リリース計画、不具合の整理を担当します。"),
+  ];
+  depts[2].status = "wait"; depts[2].task = "承認待ち：「競合3社の価格比較レポート」"; depts[2].progress = 100; depts[2].cost = 420;
+  depts[3].cost = 1180; depts[0].cost = 760; depts[1].cost = 310;
+  return {
+    depts, selected: "marketing", seq: 3, done: 12, jobs: [],
+    kpi: { sales: 12840000, profit: 2310000 },
+    integ: { google_drive: false, slack: false, freee: false },
+    approvals: [{ id: "a1", deptId: "marketing", instruction: "マーケで競合を調査", title: "競合3社の価格比較レポート", version: 1, reason: "policy", decision: "pending", body: deliverable(depts[2], "マーケで競合を調査", null), notes: ["競合3社の公開価格ページを確認", "機能と価格を表に整理", "当社の位置づけと打ち手を提案"] }],
+    log: [
+      { t: t - 3600e3, kind: "info", text: "オフィスを開きました。6人のAI社員が着任しました。" },
+      { t: t - 1800e3, kind: "instruction", text: "CEO → LUMA（マーケティング部）：「マーケで競合を調査」" },
+      { t: t - 1700e3, kind: "start", text: "LUMAが作業を始めました。" },
+      { t: t - 1200e3, kind: "complete", text: "LUMAが「競合3社の価格比較レポート」を出しました。承認待ちです。" },
+    ],
+  };
+}
+
+function deliverable(d, ins, rev) {
+  const I = esc(ins);
+  const revNote = rev ? `<p><strong>修正依頼「${esc(rev)}」を反映しました。</strong></p>` : "";
+  const T = {
+    STRATEGY: `<h2>結論</h2><p>「${I}」について、来期は<strong>既存顧客の単価アップ</strong>を軸にするのが最も確実です。</p><h2>根拠</h2><table><tr><th>案</th><th>見込み効果</th><th>難しさ</th></tr><tr><td>既存顧客の単価アップ</td><td>売上 +8%</td><td>低</td></tr><tr><td>新規市場への参入</td><td>売上 +15%</td><td>高</td></tr><tr><td>コスト削減</td><td>利益 +3%</td><td>中</td></tr></table><h2>次の一手</h2><ul><li>上位20社に上位プランの提案を作る（営業部と連携）</li><li>四半期ごとに進み具合を確認する</li></ul>`,
+    SALES: `<h2>要約</h2><p>「${I}」に沿って、優先度の高いお客様を5社に絞りました。</p><table><tr><th>お客様</th><th>状況</th><th>次の行動</th></tr><tr><td>A社</td><td>見積もり提出済み</td><td>来週フォロー</td></tr><tr><td>B社</td><td>導入を検討中</td><td>事例資料を送る（下書き済み）</td></tr><tr><td>C社</td><td>契約更新が近い</td><td>上位プランを提案</td></tr></table><h2>メールの下書き</h2><p>送信はしていません。承認後、担当者が送ってください。</p>`,
+    MARKETING: `<h2>要約</h2><p>「${I}」の結果、3社とも月額プランを値上げしており、<strong>当社は中間価格帯</strong>に位置します。</p><table><tr><th>会社</th><th>月額</th><th>特徴</th></tr><tr><td>A社</td><td>¥9,800</td><td>サポートが充実</td></tr><tr><td>B社</td><td>¥6,500</td><td>機能が少ない</td></tr><tr><td>C社</td><td>¥7,900</td><td>導入事例が多い</td></tr></table><h2>提案（3案）</h2><ul><li>案1：価格は据え置き、サポートを前面に出す（費用 ¥0）</li><li>案2：年額プランを10%引きにする（費用 月¥3万の見込み）</li><li>案3：導入事例を3本作る（費用 ¥15万）</li></ul>`,
+    FINANCE: `<h2>要約</h2><p>「${I}」をまとめました。今週は<strong>売上が前週比 +4.2%</strong>、経費は予算内です。</p><table><tr><th>項目</th><th>今週</th><th>前週比</th></tr><tr><td>売上</td><td>¥3,210,000</td><td>+4.2%</td></tr><tr><td>経費</td><td>¥1,480,000</td><td>-1.1%</td></tr><tr><td>営業利益</td><td>¥590,000</td><td>+9.8%</td></tr></table><h2>気になる点</h2><ul><li>広告費が月の予算の72%に達しています</li><li>支払いや送金は行っていません</li></ul>`,
+    PEOPLE: `<h2>要約</h2><p>「${I}」について、来期は<strong>エンジニア2名・営業1名</strong>の採用を提案します。</p><table><tr><th>職種</th><th>人数</th><th>時期</th></tr><tr><td>エンジニア</td><td>2名</td><td>4月〜6月</td></tr><tr><td>営業</td><td>1名</td><td>7月</td></tr></table><h2>進め方</h2><ul><li>求人票の下書きを作る（公開は承認後）</li><li>面接の評価項目をそろえる</li></ul>`,
+    PRODUCT: `<h2>目的</h2><p>「${I}」の仕様をまとめました。</p><h2>範囲</h2><ul><li>対象：管理画面の一覧と検索</li><li>対象外：スマホアプリ</li></ul><h2>受け入れ条件</h2><table><tr><th>条件</th><th>確認方法</th></tr><tr><td>1,000件で1秒以内に表示</td><td>計測</td></tr><tr><td>絞り込みが保存される</td><td>手で確認</td></tr></table><h2>質問</h2><ul><li>リリース日の希望はありますか？</li></ul>`,
+  };
+  return revNote + T[d.code];
+}
+const titleFor = (d, ins) => ({ STRATEGY: "来期の重点施策の提案", SALES: "重点顧客リストとフォロー計画", MARKETING: "競合調査レポート", FINANCE: "週次の収支レポート", PEOPLE: "採用計画の見直し案", PRODUCT: "機能の仕様書" })[d.code] + "：" + (ins.length > 18 ? ins.slice(0, 18) + "…" : ins);
+
+/* ---------- state ---------- */
+let S;
+let msg = null; // composer status
+const dept = (id) => S.depts.find((d) => d.id === id);
+const addLog = (kind, text) => S.log.unshift({ t: Date.now(), kind, text });
+function toast(text, err) {
+  const el = document.getElementById("toast");
+  el.innerHTML = `<div class="toast glass ${err ? "err" : ""}">${err ? "" : `<span style="color:var(--link)">${SP}</span>`}${esc(text)}</div>`;
+  clearTimeout(toast.t); toast.t = setTimeout(() => (el.innerHTML = ""), 3200);
+}
+
+function route(ins, selected) {
+  for (const d of S.depts) if (ins.includes(d.name.replace(/部|室/, "")) || d.kw.some((k) => ins.includes(k))) return d;
+  return dept(selected) || S.depts[0];
+}
+
+function submit(ins) {
+  ins = ins.trim();
+  if (!ins) return { ok: false, message: "指示を入力してください。" };
+  if (ins.length > 2000) return { ok: false, message: "指示は2000文字以内にしてください。" };
+  const d = route(ins, S.selected);
+  if (d.status === "pause") return { ok: false, message: `${d.agent}（${d.name}）は一時停止中です。「AI社員」の画面から再開してください。` };
+  if (d.budget <= 0 || d.cost >= d.budget * 0.9) return { ok: false, message: `${d.agent}は今月の予算の上限に近いため、作業できません。` };
+  startJob(d, ins, 1, null);
+  addLog("instruction", `CEO → ${d.agent}（${d.name}）：「${ins}」`);
+  S.selected = d.id;
+  return { ok: true, message: `${d.agent}（${d.name}）に指示を送りました。作業の様子はオフィスフロアで見られます。` };
+}
+
+function startJob(d, ins, version, rev) {
+  S.jobs = S.jobs.filter((j) => j.deptId !== d.id);
+  S.jobs.push({ deptId: d.id, ins, version, rev, p: 0 });
+  d.status = "run"; d.progress = 0; d.task = STEPS[0];
+  d.todo = ["成果物を仕上げてCEOに提出", "次の定例タスクを確認"];
+  addLog("start", `${d.agent}が作業を始めました。`);
+}
+
+function tick() {
+  if (!S.jobs.length) return;
+  for (const j of [...S.jobs]) {
+    const d = dept(j.deptId);
+    if (!d || d.status === "pause") continue;
+    j.p = Math.min(100, j.p + 4 + Math.random() * 6);
+    d.progress = Math.round(j.p);
+    d.task = STEPS[Math.min(STEPS.length - 1, Math.floor(j.p / 20))] + `（「${j.ins.length > 20 ? j.ins.slice(0, 20) + "…" : j.ins}」）`;
+    if (j.p >= 100) finish(d, j);
+  }
+  save(); render(true);
+}
+
+function finish(d, j) {
+  S.jobs = S.jobs.filter((x) => x !== j);
+  const cost = 60 + Math.round(Math.random() * 90);
+  d.cost += cost;
+  const money = MONEY.some((w) => j.ins.includes(w)), ext = EXTERNAL.some((w) => j.ins.includes(w));
+  const reason = money ? "money" : ext ? "external" : d.autonomy === "every" ? "policy" : null;
+  const title = titleFor(d, j.ins);
+  d.todo = ["次の定例タスクを確認"];
+  if (reason) {
+    const id = "a" + ++S.seq;
+    S.approvals.unshift({ id, deptId: d.id, instruction: j.ins, title, version: j.version, reason, decision: "pending", body: deliverable(d, j.ins, j.rev), notes: STEPS.slice(0, 4) });
+    d.status = "wait"; d.task = `承認待ち：「${title}」`;
+    addLog("complete", `${d.agent}が「${title}」を出しました。承認待ちです。`);
+    toast(`${d.agent}が成果物を出しました。承認待ちに入っています。`);
+  } else {
+    d.status = "idle"; d.task = `完了：「${title}」（任せる範囲の設定により自動で完了）`; d.progress = 100; S.done++;
+    addLog("complete", `${d.agent}が「${title}」を仕上げました（自動で完了）。`);
+    toast(`${d.agent}が作業を終えました（自動で完了）。`);
+  }
+  if (d.cost >= d.budget * 0.9) { d.status = "pause"; d.paused = "budget"; addLog("info", `${d.agent}は今月の予算の90%に達したため停止しました。`); }
+}
+
+function decide(id, decision, comment) {
+  const a = S.approvals.find((x) => x.id === id); if (!a || a.decision !== "pending") return;
+  const d = dept(a.deptId);
+  if (decision === "revise" && !comment.trim()) return toast("修正の内容を書いてください。", true);
+  a.decision = decision; a.comment = comment.trim() || null;
+  if (decision === "approved") { S.done++; d.status = d.status === "pause" ? "pause" : "idle"; d.task = `完了：「${a.title}」`; addLog("approve", `CEOが「${a.title}」を承認しました。`); toast("承認しました。タスクは完了です。"); }
+  if (decision === "revise") { addLog("revise", `CEOが「${a.title}」を差し戻しました：「${a.comment}」`); startJob(d, a.instruction, a.version + 1, a.comment); toast(`${d.agent}が修正を始めました（第${a.version + 1}版）。`); }
+  if (decision === "rejected") { d.status = "idle"; d.task = "待機中"; d.progress = 0; addLog("reject", `CEOが「${a.title}」を却下しました。`); toast("却下しました。案件は終了です。"); }
+  save(); render();
+}
+
+/* ---------- persistence (Claude の自動保存 + この端末) ---------- */
+function save() { try { localStorage.setItem("biznova-demo", JSON.stringify(S)); } catch (e) {} }
+function load(data) {
+  if (data && data.depts) return data;
+  try { const v = JSON.parse(localStorage.getItem("biznova-demo")); if (v && v.depts && v.depts[0].kw) return v; } catch (e) {}
+  return fresh();
+}
+
+/* ---------- views ---------- */
+const view = () => (location.hash.slice(1) || "office");
+function hello() { const h = new Date().getHours(); return h >= 5 && h < 11 ? "おはようございます。" : h < 18 && h >= 11 ? "こんにちは。" : "おつかれさまです。"; }
+
+function shell(inner, cur) {
+  const pending = S.approvals.filter((a) => a.decision === "pending");
+  const run = S.depts.filter((d) => d.status === "run").length;
+  const N = [["office", "オフィス", '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>'], ["agents", "AI社員", '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M17 4a4 4 0 0 1 0 8"/>'], ["log", "活動ログ", '<path d="M4 6h16M4 12h16M4 18h10"/>'], ["integrations", "連携", '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>']];
+  const sel = dept(S.selected) || S.depts[0];
+  return `<header class="top"><div class="brand">${LOGO}<b>BIZNOVA</b><span class="tag">AI</span><span class="co">株式会社サンプル 本社オフィス</span></div>
+  <div class="hr"><span class="chip"><span class="dot ${run ? "live" : ""}" style="width:8px;height:8px;background:${run ? "var(--ac)" : "var(--sub)"};color:var(--ac)"></span>AI社員 ${run}名 稼働中</span>
+  <a class="bell" href="#office" data-act="to-approvals" aria-label="通知を見る（承認待ち ${pending.length}件）">${ic('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>')}${pending.length ? `<span class="badge">${pending.length}</span>` : ""}</a>
+  <span class="ceo">CEO</span></div></header>
+  <div class="wrap"><nav class="side" aria-label="メインメニュー">${N.map(([h, l, i]) => `<a href="#${h}" ${cur === h ? 'aria-current="page"' : ""}>${ic(i)}${l}</a>`).join("")}<button class="ghost reset" data-act="reset">デモを最初から</button></nav>
+  <main class="m"><section class="col">
+    <div style="animation:rise .5s both"><p class="eyebrow">${SP} COMMAND CENTER</p><h1 class="hello">${hello()}<span class="ai-text q">今日は何を進めますか？</span></h1><p class="demo-note">これは操作を試せるデモです。会社・数字・AIの応答はサンプルで、本物のAIは呼んでいません。</p></div>
+    ${S.depts.filter((d) => d.paused === "budget").map((d) => `<div class="glass pn appr" role="alert" style="font-size:13px"><b style="color:var(--ap)">予算で停止中：</b>${esc(d.agent)}（${esc(d.name)}）は今月の予算の90%に達したため、作業を止めています。 <a href="#agent-${d.id}">予算を見直す</a></div>`).join("")}
+    <div><form class="comp glass" id="cform" style="border-radius:24px"><label for="cmd" class="sr">AI社員への指示</label>
+      <textarea id="cmd" rows="2" maxlength="2000" placeholder="AI社員に指示する… 例：営業で来月の重点顧客リストを作って"></textarea>
+      <div class="bar"><span class="chip" style="padding:4px 10px;font-size:11px;color:var(--ink4)"><span style="color:var(--link)">${SP}</span>自動で担当を選択<span class="sub narrow-hide">・迷ったら ${esc(sel.name)}</span></span>
+      <span class="hint" id="hint">Enter で送信 · Shift+Enter で改行</span>
+      <button class="send" id="send" type="submit" aria-label="実行する" disabled>${ic('<path d="M12 19V5M5 12l7-7 7 7"/>', 18).replace('stroke-width="2"', 'stroke-width="2.4"')}</button></div></form>
+      <div class="chips" style="margin-top:12px">${CHIPS.map(([c, i]) => `<button type="button" data-act="chip" data-v="${esc(c)}">${ic(i, 14)}${esc(c)}</button>`).join("")}</div>
+      ${msg ? `<p role="status" style="margin-top:12px;font-size:13px;display:flex;gap:8px;align-items:center;color:${msg.ok ? "var(--link)" : "var(--danger)"}">${msg.ok ? SP : ""}${esc(msg.message)}</p>` : ""}</div>
+    ${inner}
+  </section>
+  <aside class="as">${selected(sel)}${kpi(pending.length)}${approvals(pending)}</aside></main></div>`;
+}
+
+function selected(d) {
+  return `<div class="glass pn"><p class="lbl">SELECTED · 選択中の部署</p><div style="display:flex;gap:12px;align-items:center;margin-bottom:16px">${orb(d.agent, d.status, 48)}<div><h3 style="font-size:20px">${esc(d.name)}</h3><p style="font-size:13px;color:var(--ink4)">担当AI：${esc(d.agent)} · <span style="color:${ST[d.status][1]}">${ST[d.status][0]}</span></p></div></div>
+  <p class="sub" style="font-size:11px;margin-bottom:6px">いまの作業</p><p class="box" style="font-size:13px;margin-bottom:16px"><span class="${d.status === "run" ? "shimmer" : ""}">${esc(d.task)}</span></p>
+  <p class="sub" style="font-size:11px;margin-bottom:8px">次にやること（${d.todo.length}件）</p>${d.todo.length ? `<ul class="todo">${d.todo.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : '<p class="sub" style="font-size:13px">予定はありません。</p>'}</div>`;
+}
+
+let editingKpi = false;
+function kpi(n) {
+  const k = S.kpi;
+  const body = editingKpi
+    ? `<form id="kform" style="display:flex;flex-direction:column;gap:10px"><label class="sub" style="font-size:11px">今月の売上（円）<input id="ksales" class="field" inputmode="numeric" value="${k.sales ?? ""}" style="margin-top:4px"></label><label class="sub" style="font-size:11px">営業利益（円）<input id="kprofit" class="field" inputmode="numeric" value="${k.profit ?? ""}" style="margin-top:4px"></label><div class="two"><button class="btn" style="min-height:40px">保存</button><button type="button" class="ghost" data-act="kpi-cancel">やめる</button></div></form>`
+    : `<div class="kpis">${[["今月の売上", yenS(k.sales), yen(k.sales)], ["営業利益", yenS(k.profit), yen(k.profit)], ["完了タスク", S.done], ["承認待ち", n]].map(([l, v, f]) => `<div class="box"><div class="k">${l}</div><div class="v" ${f ? `title="${f}"` : ""}>${v}</div></div>`).join("")}</div>`;
+  return `<div class="glass pn"><div class="row" style="margin-bottom:14px"><h3>経営指標</h3>${S.integ.freee ? `<button class="linkbtn" data-act="freee-sync">freee から取り直す</button>` : editingKpi ? "" : `<button class="linkbtn" data-act="kpi-edit">売上・利益を入力</button>`}</div>${S.integ.freee ? `<p class="sub" style="font-size:11px;margin:-8px 0 12px">freee から取得（デモ）</p>` : ""}${body}</div>`;
+}
+
+let revising = null;
+function approvals(list) {
+  return `<div id="approvals" class="glass pn appr" style="scroll-margin-top:90px"><div class="row" style="margin-bottom:14px"><h3>あなたの承認待ち</h3><span class="cnt">${list.length}件</span></div>
+  ${list.length ? `<div style="display:flex;flex-direction:column;gap:10px">${list.map((a) => { const d = dept(a.deptId); return `<div class="box aitem"><div><div style="font-size:13px;font-weight:500">${esc(a.title)}${a.version > 1 ? `<span class="sub">（第${a.version}版）</span>` : ""}</div><div class="sub" style="font-size:11px;margin-top:2px">${esc(d.agent)} · ${esc(d.name)} · <a href="#approval-${a.id}" style="color:var(--ap)">中身を見る</a></div></div>
+    ${revising === a.id ? `<label for="rc-${a.id}" class="sub" style="font-size:11px">修正の内容（必須）</label><textarea id="rc-${a.id}" class="field" rows="3" placeholder="例：もう少し費用を抑えた案に" style="resize:vertical;font-size:14px"></textarea><div class="two"><button class="apbtn" data-act="revise-send" data-id="${a.id}">修正を依頼</button><button class="apghost" data-act="revise-cancel">やめる</button></div>`
+      : `<div class="two"><button class="apbtn" data-act="approve" data-id="${a.id}">承認</button><button class="apghost" data-act="revise-open" data-id="${a.id}">差し戻し</button></div>`}</div>`; }).join("")}</div>` : '<p class="sub" style="font-size:13px">承認待ちはありません。</p>'}</div>`;
+}
+
+const floor = () => `<div style="display:flex;flex-direction:column;gap:14px"><div class="sec-h"><h2>オフィスフロア</h2><span class="sub" style="font-size:12px">部署をクリックで詳細</span></div><div class="floor">${S.depts.map((d, i) => {
+  const c = d.status === "run" ? "linear-gradient(90deg,var(--ac3),var(--ac),var(--ac2))" : ST[d.status][1];
+  return `<button class="card glass" type="button" data-act="select" data-id="${d.id}" aria-pressed="${d.id === S.selected}" style="animation-delay:${i * 50}ms">${d.status === "run" ? '<span class="glow"></span>' : ""}<div class="row" style="align-items:flex-start">${orb(d.agent, d.status)}${pill(d.status)}</div><div><div class="nm">${esc(d.name)}</div><div class="code">${d.code} · 担当AI ${esc(d.agent)}</div></div><div class="task ${d.status === "run" ? "shimmer" : ""}">${esc(d.task)}</div><div class="prog"><div class="track"><div class="fill ${d.status === "run" ? "run" : ""}" style="width:${d.progress}%;background:${c}"></div></div><span class="pct">${d.progress}%</span></div></button>`;
+}).join("")}</div></div>`;
+
+const agents = () => `<div style="display:flex;flex-direction:column;gap:14px"><h2 style="font-size:18px">AI社員</h2>${S.depts.map((d) => `<div class="glass agent-row">${orb(d.agent, d.status, 44)}<div style="flex:1 1 220px"><div style="font-weight:700">${esc(d.agent)} <span class="sub" style="font-size:12px;font-weight:400">· ${esc(d.name)}</span></div><div style="font-size:13px;color:var(--ink4);margin-top:2px">${esc(d.task)}</div><div class="disp sub" style="font-size:11px;margin-top:4px">今月の利用料 ${yen(d.cost)} / 予算 ${yen(d.budget)}</div></div>${pill(d.status)}<button class="ghost" data-act="pause" data-id="${d.id}">${d.status === "pause" ? "再開" : "一時停止"}</button><a class="ghost" href="#agent-${d.id}">設定</a></div>`).join("")}</div>`;
+
+const logView = () => `<div style="display:flex;flex-direction:column;gap:14px"><h2 style="font-size:18px">活動ログ</h2><ol class="log glass">${S.log.map((l) => `<li><time><span style="font-size:11px;margin-right:6px">${md(l.t)}</span>${hm(l.t)}</time><span class="kd">${KIND[l.kind] || ""}</span><span style="color:var(--ink2)">${esc(l.text)}</span></li>`).join("")}</ol></div>`;
+
+const integ = () => `<div style="display:flex;flex-direction:column;gap:16px"><div><h2 style="font-size:18px">外部サービスとの連携</h2><p class="sub" style="font-size:13px;margin-top:4px">会社全体で1つずつ接続します。どれも読み取りのみです。デモでは接続ボタンを押すとすぐ「接続中」になります。</p></div>${INTEG.map(([p, n, what, uses]) => { const on = S.integ[p]; return `<section class="glass pn"><div class="row" style="align-items:flex-start;flex-wrap:wrap"><div><h3>${n}</h3><p style="font-size:13px;color:var(--ink3);margin-top:4px">${what}</p><p class="sub" style="font-size:11px;margin-top:2px">使う場所：${uses}</p></div><span class="pill" style="font-weight:700;${on ? "color:var(--link);background:rgb(110 155 255/.1);box-shadow:inset 0 0 0 1px rgb(110 155 255/.3)" : "color:var(--sub);background:rgb(255 255 255/.03);box-shadow:inset 0 0 0 1px rgb(255 255 255/.1)"}"><span class="dot ${on ? "live" : ""}" style="background:${on ? "var(--ac)" : "var(--sub)"};color:var(--ac)"></span>${on ? "接続中" : "未接続"}</span></div>${on ? `<p class="sub" style="font-size:11px;margin-top:12px">接続先：サンプル株式会社（デモ）</p>` : ""}<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn" style="min-height:40px;font-size:12px" data-act="connect" data-id="${p}">${on ? "接続し直す" : "接続する"}</button>${on ? `<button class="ghost" data-act="disconnect" data-id="${p}">連携を外す</button>` : ""}</div></section>`; }).join("")}</div>`;
+
+const subh = (href, back, title) => `<header class="subh"><a class="ghost" href="#${href}">${ic('<path d="M15 18l-6-6 6-6"/>', 16)}${back}</a>${LOGO.replace(/width="28" height="28"/, 'width="22" height="22"')}<b class="disp" style="letter-spacing:.14em">BIZNOVA</b><span class="co">${title}</span></header>`;
+
+function agentPage(d) {
+  return subh("agents", "AI社員に戻る", "AI社員の設定") + `<form id="aform" data-id="${d.id}" class="page" style="flex-direction:column">
+  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:18px">${orb(d.agent, d.status, 64)}<div style="flex:1 1 300px"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h1 class="ai-text" style="font-size:30px">${esc(d.agent)}</h1>${pill(d.status)}</div><p style="color:var(--ink4);margin-top:4px">${esc(d.name)}のAI社員。${esc(d.desc)}</p></div><button class="btn" style="min-height:48px;padding:0 28px">保存する</button></div>
+  <div style="display:flex;flex-wrap:wrap;gap:24px">
+  <section style="flex:3 1 480px;display:flex;flex-direction:column;gap:20px">
+    <div class="glass pn" style="display:flex;flex-direction:column;gap:10px"><label for="prompt" style="font-size:15px;font-weight:700">役割と指示</label><p class="sub" style="font-size:12px">${esc(d.agent)}がいつも守る方針です。会社の言葉づかいや、やってはいけないことを書きます。</p><textarea id="prompt" class="field" rows="8" style="resize:vertical;line-height:1.7">${esc(d.prompt)}</textarea></div>
+    <div class="glass pn"><h2 style="font-size:15px">任せる範囲</h2><p class="sub" style="font-size:12px;margin:4px 0 14px">どこまで${esc(d.agent)}が自分で判断してよいかを決めます。</p><div role="radiogroup" aria-label="任せる範囲" style="display:flex;flex-direction:column;gap:10px">${LEVELS.map(([id, t, x]) => `<button type="button" role="radio" class="radio" aria-checked="${d.autonomy === id}" data-act="level" data-v="${id}"><span class="rd"></span><span><b style="display:block">${t}</b><span style="display:block;font-size:12px;color:var(--ink4);margin-top:2px">${x}</span></span></button>`).join("")}</div></div>
+  </section>
+  <aside style="flex:2 1 320px;display:flex;flex-direction:column;gap:20px">
+    <div class="glass pn"><h2 style="font-size:15px">使えるツール</h2><p class="sub" style="font-size:12px;margin:4px 0 12px">オンにしたものだけ${esc(d.agent)}が使えます。</p>${TOOLS.map(([id, n, x, p]) => `<div class="row" style="border-top:1px solid rgb(255 255 255/.06);padding:10px 0"><span><span style="display:block">${n}</span><span class="sub" style="display:block;font-size:11px">${x}${p && !S.integ[p] ? '<br><a href="#integrations">連携の画面で接続すると使えます</a>' : ""}</span></span><button type="button" role="switch" class="sw" aria-label="${n}" aria-checked="${!!d.tools[id]}" data-act="tool" data-v="${id}"></button></div>`).join("")}</div>
+    <div class="glass pn" style="display:flex;flex-direction:column;gap:10px"><label for="budget" style="font-size:15px;font-weight:700">月の予算上限</label><p class="sub" style="font-size:12px">AIの利用料の上限です。今月の利用料が90%に達したら、作業を止めて知らせます。</p><div style="display:flex;align-items:center;gap:8px"><span class="sub">¥</span><input id="budget" class="field" inputmode="numeric" value="${d.budget}"></div>
+    <div><div class="row sub" style="font-size:11px"><span>今月の利用料</span><span class="disp">${yen(d.cost)} / ${yen(d.budget)}</span></div><div class="track" style="margin-top:6px"><div class="fill" style="width:${Math.min(100, d.budget ? (d.cost / d.budget) * 100 : 100)}%;background:${d.cost >= d.budget * 0.9 ? "var(--ap)" : "linear-gradient(90deg,var(--ac3),var(--ac),var(--ac2))"}"></div></div></div>
+    ${d.paused === "budget" ? '<p style="color:var(--ap);font-size:13px">予算の90%に達したため停止中です。予算を上げて保存したあと、「AI社員」の画面から再開してください。</p>' : ""}</div>
+  </aside></div></form>`;
+}
+
+function approvalPage(a) {
+  const d = dept(a.deptId);
+  const stc = { pending: ["承認待ち", "var(--ap)"], approved: ["承認済み", "var(--ac)"], revise: ["修正依頼中", "var(--ink3)"], rejected: ["却下", "var(--sub)"] }[a.decision];
+  const side = a.decision === "pending"
+    ? `<form id="dform" data-id="${a.id}" class="glass pn appr" style="display:flex;flex-direction:column;gap:14px;box-shadow:0 0 40px -20px rgb(245 181 71/.6)"><h2 style="font-size:16px">あなたの判断</h2><label for="note" class="sub" style="font-size:12px">${esc(d.agent)}へのコメント（修正を頼むときは必須）</label><textarea id="note" class="field" rows="5" placeholder="例：案Aの割引率をもう少し控えめに" style="resize:vertical"></textarea><button type="button" class="apbtn" style="min-height:48px" data-act="d-approve">承認して進める</button><button type="button" class="apghost" style="min-height:48px" data-act="d-revise">修正を依頼する</button><button type="button" class="ghost" style="min-height:44px" data-act="d-reject">${confirmReject === a.id ? "本当に却下する（案件は終了します）" : "却下する"}</button></form>`
+    : `<div class="glass pn"><h2 style="font-size:16px">判断済み</h2><p style="font-size:13px;color:var(--ink4);margin-top:12px">${a.decision === "approved" ? "この成果物は承認されました。" : a.decision === "revise" ? `${esc(d.agent)}が修正しています。新しい版はオフィスの承認待ちに届きます。` : "この成果物は却下され、案件は終了しました。"}</p>${a.comment ? `<p style="font-size:13px;margin-top:8px">コメント：「${esc(a.comment)}」</p>` : ""}<a class="btn" href="#office" style="margin-top:16px">オフィスに戻る</a></div>`;
+  return subh("office", "オフィスに戻る", "承認レビュー") + `<div class="page"><section style="flex:999 1 560px;display:flex;flex-direction:column;gap:20px">
+  <div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><span class="pill" style="color:${stc[1]};background:color-mix(in oklab,${stc[1]} 12%,transparent);box-shadow:inset 0 0 0 1px color-mix(in oklab,${stc[1]} 35%,transparent)"><span class="dot" style="background:${stc[1]}"></span>${stc[0]}</span><span class="sub" style="font-size:12px">${esc(d.name)} · 担当AI ${esc(d.agent)} · 第${a.version}版</span></div>
+  <h1 style="font-size:clamp(24px,3vw,32px);line-height:1.3">${esc(a.title)}</h1>
+  <div class="box" style="display:flex;gap:12px;align-items:flex-start;border-radius:16px;padding:14px">${orb(d.agent, "idle", 36)}<p style="font-size:13px;color:var(--ink4)"><span style="color:var(--ink2)">指示：「${esc(a.instruction)}」</span><br>${esc(d.agent)}が作った成果物です。中身を確認して、承認するか修正を依頼してください。</p></div></div>
+  <article class="glass md" style="padding:28px">${a.body}</article>
+  <div style="border:1px dashed rgb(255 255 255/.14);background:rgb(255 255 255/.015);border-radius:16px;padding:20px"><h2 style="font-size:15px;display:flex;gap:8px;align-items:center"><span style="color:var(--link)">${SP}</span>${esc(d.agent)}の作業メモ</h2><p style="color:var(--ap);font-size:13px;margin:8px 0">デモ用の応答です。本物のAIは呼ばれていません。</p><ol style="font-size:13px;line-height:1.8;color:var(--ink4);padding-left:20px;margin:0">${a.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ol></div>
+  </section><aside style="flex:1 1 320px;display:flex;flex-direction:column;gap:16px">${side}
+  <div class="glass pn"><h2 style="font-size:15px">承認が必要な理由</h2><p style="font-size:13px;color:var(--ink4);margin-top:12px;line-height:1.7">${REASON[a.reason]}</p></div>
+  <div class="glass pn"><h2 style="font-size:15px">承認したあとの動き</h2><p style="font-size:13px;color:var(--ink4);margin-top:12px;line-height:1.7">このタスクは完了になり、${esc(d.agent)}は次の予定に進みます。修正を依頼すると、コメントを読んで同じタスクを作り直します（第${a.version + 1}版）。メールの送信、支払い、公開などは、AIは実行しません。</p></div></aside></div>`;
+}
+
+let confirmReject = null;
+const app = document.getElementById("app");
+function render(soft) {
+  const v = view();
+  // 入力中の内容とフォーカスを保つ
+  const keep = {}; let focusId = document.activeElement?.id, selS, selE;
+  if (focusId && document.activeElement.setSelectionRange) { selS = document.activeElement.selectionStart; selE = document.activeElement.selectionEnd; }
+  app.querySelectorAll("input[id],textarea[id]").forEach((e) => (keep[e.id] = e.value));
+  if (soft && !["office", "agents", "log", "integrations"].includes(v) && !v.startsWith("approval-")) return;
+  let html;
+  if (v.startsWith("agent-") && dept(v.slice(6))) { if (soft) return; html = agentPage(dept(v.slice(6))); }
+  else if (v.startsWith("approval-") && S.approvals.find((a) => a.id === v.slice(9))) { if (soft) return; html = approvalPage(S.approvals.find((a) => a.id === v.slice(9))); }
+  else html = shell({ agents, log: logView, integrations: integ }[v]?.() ?? floor(), ({ agents: 1, log: 1, integrations: 1 })[v] ? v : "office");
+  app.innerHTML = html;
+  if (soft) app.querySelectorAll(".card,[style*=rise]").forEach((e) => (e.style.animation = "none"));
+  for (const id in keep) { const e = document.getElementById(id); if (e && !e.matches("#ksales,#kprofit,#prompt,#budget") || (e && soft)) e.value = keep[id]; }
+  if (focusId) { const e = document.getElementById(focusId); if (e) { e.focus({ preventScroll: true }); if (selS != null && e.setSelectionRange) try { e.setSelectionRange(selS, selE); } catch (x) {} } }
+  syncComposer();
+}
+function syncComposer() {
+  const t = document.getElementById("cmd"); if (!t) return;
+  t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 220) + "px";
+  document.getElementById("send").disabled = !t.value.trim();
+  document.getElementById("hint").textContent = t.value.length ? `${t.value.length} / 2000` : "Enter で送信 · Shift+Enter で改行";
+}
+
+/* ---------- events ---------- */
+app.addEventListener("input", (e) => { if (e.target.id === "cmd") syncComposer(); });
+app.addEventListener("keydown", (e) => {
+  if (e.target.id === "cmd" && e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); document.getElementById("cform").requestSubmit(); }
+});
+app.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const f = e.target;
+  if (f.id === "cform") { const t = document.getElementById("cmd"); if (!t.value.trim()) return; msg = submit(t.value); if (msg.ok) t.value = ""; save(); render(); }
+  if (f.id === "kform") {
+    const p = (id) => { const s = document.getElementById(id).value.replace(/[,，¥円\s]/g, ""); return s === "" ? null : Number(s); };
+    const s = p("ksales"), pr = p("kprofit");
+    if ([s, pr].some((x) => x != null && !Number.isFinite(x))) return toast("金額は数字で入れてください。", true);
+    S.kpi = { sales: s, profit: pr }; editingKpi = false; save(); render(); toast("経営指標を保存しました。");
+  }
+  if (f.id === "aform") {
+    const d = dept(f.dataset.id); const b = Number(document.getElementById("budget").value.replace(/[,，¥\s]/g, ""));
+    if (!Number.isFinite(b) || b < 0) return toast("予算は0以上の数字で入れてください。", true);
+    if (!document.getElementById("prompt").value.trim()) return toast("役割と指示を入れてください。", true);
+    d.prompt = document.getElementById("prompt").value; d.budget = b;
+    if (d.paused === "budget" && d.cost < b * 0.9) { /* 再開は AI社員の画面から */ }
+    addLog("info", `${d.agent}の設定を変えました。`); save(); render(); toast("設定を保存しました。");
+  }
+});
+app.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const { act, id, v } = b.dataset;
+  const A = {
+    select: () => { S.selected = id; },
+    chip: () => { const t = document.getElementById("cmd"); t.value = v; t.focus(); syncComposer(); return "keep"; },
+    "to-approvals": () => { setTimeout(() => document.getElementById("approvals")?.scrollIntoView({ behavior: "smooth" }), 30); return "keep"; },
+    approve: () => decide(id, "approved", ""),
+    "revise-open": () => { revising = id; setTimeout(() => document.getElementById("rc-" + id)?.focus(), 0); },
+    "revise-cancel": () => { revising = null; },
+    "revise-send": () => { const c = document.getElementById("rc-" + id).value; if (!c.trim()) { toast("修正の内容を書いてください。", true); return "keep"; } revising = null; decide(id, "revise", c); },
+    "d-approve": () => decide(b.form.dataset.id, "approved", document.getElementById("note").value),
+    "d-revise": () => decide(b.form.dataset.id, "revise", document.getElementById("note").value),
+    "d-reject": () => { const aid = b.form.dataset.id; if (confirmReject !== aid) { confirmReject = aid; } else { confirmReject = null; decide(aid, "rejected", document.getElementById("note").value); } },
+    "kpi-edit": () => { editingKpi = true; }, "kpi-cancel": () => { editingKpi = false; },
+    "freee-sync": () => { S.kpi = { sales: 13020000 + Math.round(Math.random() * 400000), profit: 2280000 + Math.round(Math.random() * 120000) }; toast("freee から取り直しました（デモ）。"); },
+    pause: () => { const d = dept(id); if (d.status === "pause") { if (d.cost >= d.budget * 0.9) { toast("予算の上限に近いため再開できません。設定で予算を上げてください。", true); return "keep"; } d.status = S.jobs.some((j) => j.deptId === id) ? "run" : S.approvals.some((a) => a.deptId === id && a.decision === "pending") ? "wait" : "idle"; d.paused = null; addLog("info", `${d.agent}を再開しました。`); } else { d.status = "pause"; d.paused = "user"; addLog("info", `${d.agent}を一時停止しました。`); } },
+    level: () => { const d = dept(app.querySelector("#aform").dataset.id); d.autonomy = v; app.querySelectorAll("[data-act=level]").forEach((r) => r.setAttribute("aria-checked", r.dataset.v === v)); save(); return "keep"; },
+    tool: () => { const d = dept(app.querySelector("#aform").dataset.id); d.tools[v] = !d.tools[v]; b.setAttribute("aria-checked", d.tools[v]); save(); return "keep"; },
+    connect: () => { S.integ[id] = true; addLog("info", `${INTEG.find((x) => x[0] === id)[1]}と接続しました。`); toast(`${INTEG.find((x) => x[0] === id)[1]}と接続しました（デモ）。`); },
+    disconnect: () => { S.integ[id] = false; addLog("info", `${INTEG.find((x) => x[0] === id)[1]}との連携を外しました。`); },
+    reset: () => { S = fresh(); msg = null; revising = null; editingKpi = false; location.hash = "#office"; toast("デモを最初の状態に戻しました。"); },
+  };
+  if (!A[act]) return;
+  if (b.tagName === "A") e.preventDefault();
+  const r = A[act]();
+  if (r !== "keep") { save(); render(); }
+});
+addEventListener("hashchange", () => { revising = null; confirmReject = null; msg = null; render(); scrollTo(0, 0); });
+
+function start(data) {
+  S = load(data);
+  window.claude?.hot?.snapshot?.(() => S);
+  render();
+  setInterval(tick, 700);
+}
+window.claude?.hot?.ready ? window.claude.hot.ready((d) => start(d && d.depts ? d : null)) : start(null);
+}
+</script>
+</body>
+</html>
