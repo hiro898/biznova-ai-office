@@ -30,7 +30,7 @@ export default async function LogPage() {
           {log.length === 0 ? (
             <p className="m-0 text-[13px] text-sub">まだ記録はありません。</p>
           ) : (
-            <ol className="m-0 list-none rounded-[14px] border border-line bg-panel p-0">
+            <ol className="glass m-0 list-none rounded-2xl p-0">
               {log.map((l) => {
                 const t = formatTime(l.created_at);
                 return (

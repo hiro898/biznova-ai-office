@@ -3,8 +3,8 @@
 /* SPEC §3 の色とフォント */
 @theme {
   --color-bg: #080b11;
-  --color-chrome: #0b1018;
-  --color-panel: #0e1520;
+  --color-chrome: rgb(11 16 24 / 0.8);
+  --color-panel: rgb(14 21 32 / 0.74);
   --color-panel-hi: #121c2e;
   --color-line: #1f2a3a;
   --color-line-soft: #1a2332;
@@ -79,3 +79,120 @@
 .md th { background: var(--color-bg); color: var(--color-ink); }
 .md hr { border: none; border-top: 1px solid var(--color-line); }
 .md strong { color: var(--color-ink); }
+
+/* ───────── AI UI（オーロラ背景・ガラス・グラデーション） ───────── */
+@theme {
+  --color-accent-2: #a58bff;
+  --color-accent-3: #5fd4ff;
+  --animate-pulse-ring: pulse-ring 2.2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+  --animate-shimmer: shimmer 2.4s linear infinite;
+  --animate-spin-slow: spin 6s linear infinite;
+  --animate-rise: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklab, currentColor 55%, transparent); }
+  100% { box-shadow: 0 0 0 10px transparent; }
+}
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes border-flow {
+  to { --flow: 360deg; }
+}
+@property --flow {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@layer base {
+  body {
+    background:
+      radial-gradient(900px 520px at 12% -8%, rgb(110 155 255 / 0.16), transparent 60%),
+      radial-gradient(700px 480px at 92% 0%, rgb(165 139 255 / 0.13), transparent 62%),
+      radial-gradient(800px 600px at 50% 110%, rgb(95 212 255 / 0.07), transparent 60%),
+      var(--color-bg);
+    background-attachment: fixed;
+  }
+  ::selection { background: rgb(110 155 255 / 0.35); }
+}
+
+/* すりガラスのパネル */
+.glass {
+  background: linear-gradient(180deg, rgb(20 30 48 / 0.72), rgb(12 18 30 / 0.66));
+  border: 1px solid rgb(148 170 210 / 0.12);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 20px 40px -24px rgb(0 0 0 / 0.6);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+/* グラデーションの文字 */
+.ai-text {
+  background: linear-gradient(90deg, var(--color-accent-3), var(--color-accent) 40%, var(--color-accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* AI が考えている間のきらめき（文字） */
+.ai-shimmer {
+  background: linear-gradient(90deg, var(--color-ink-2) 0%, var(--color-ink-2) 40%, #fff 50%, var(--color-ink-2) 60%, var(--color-ink-2) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: var(--animate-shimmer);
+}
+
+/* 流れるグラデーションの枠（入力欄など） */
+.ai-border {
+  position: relative;
+  isolation: isolate;
+}
+.ai-border::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(from var(--flow), rgb(110 155 255 / 0.15), var(--color-accent-3), var(--color-accent), var(--color-accent-2), rgb(165 139 255 / 0.15) 60%, rgb(110 155 255 / 0.15));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.55;
+  transition: opacity 0.3s;
+  animation: border-flow 8s linear infinite;
+}
+.ai-border:focus-within::before { opacity: 1; }
+.ai-border::after {
+  content: "";
+  position: absolute;
+  inset: 10% 6% -18%;
+  z-index: -2;
+  border-radius: inherit;
+  background: radial-gradient(closest-side, rgb(110 155 255 / 0.22), transparent);
+  filter: blur(28px);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.ai-border:focus-within::after { opacity: 1; }
+
+/* 進み具合のバー（稼働中は光が流れる） */
+.ai-bar-live {
+  background-image: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.55) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-shimmer, .ai-bar-live, .ai-border::before { animation: none; }
+  .ai-shimmer { color: var(--color-ink-2); background: none; }
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; }
+}

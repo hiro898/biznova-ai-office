@@ -26,6 +26,34 @@ export async function AppShell({ children }: { children: (data: OfficeData) => R
   // Vercel Hobby の Cron は1日1回なので、取りこぼし（1分以上待っている、10分以上止まっている）は
   // ページを開いたときにも拾い直す。claim_next_task が二重実行を防ぐ
   if (data.needsKick) after(() => processQueue());
+  return (
+    <OfficeLayout
+      company={session.company}
+      displayName={session.displayName}
+      canEdit={session.role === "owner"}
+      data={data}
+    >
+      {children(data)}
+    </OfficeLayout>
+  );
+}
+
+type Company = Awaited<ReturnType<typeof requireSession>>["company"];
+
+/** 画面の枠（データの取得はしない。AppShell から呼ぶ） */
+export function OfficeLayout({
+  company,
+  displayName,
+  canEdit,
+  data,
+  children,
+}: {
+  company: Company;
+  displayName: string;
+  canEdit: boolean;
+  data: OfficeData;
+  children: React.ReactNode;
+}) {
   const initial = (data.depts.find((d) => d.status === "run") ?? data.depts[0])?.id ?? "";
 
   return (
@@ -33,8 +61,8 @@ export async function AppShell({ children }: { children: (data: OfficeData) => R
       <LiveUpdates fallbackActive={data.hasActiveWork} />
       <div className="flex min-h-screen flex-col">
         <Header
-          companyName={session.company.name}
-          displayName={session.displayName}
+          companyName={company.name}
+          displayName={displayName}
           runningCount={data.runningCount}
           approvalCount={data.approvals.length}
         />
@@ -42,12 +70,21 @@ export async function AppShell({ children }: { children: (data: OfficeData) => R
           <Nav />
           <main className="flex min-w-0 flex-1 flex-wrap content-start gap-6 p-4 sm:p-7">
             <section className="flex min-w-0 flex-[999_1_560px] flex-col gap-6">
-              <div>
-                <p className="m-0 mb-1.5 font-display text-xs tracking-[0.2em] text-accent">COMMAND CENTER</p>
-                <h1 className="m-0 text-2xl leading-snug font-bold sm:text-[30px]">{greeting()}今日は何を進めますか？</h1>
+              <div className="animate-rise pt-2">
+                <p className="m-0 mb-3 inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent/10 px-3 py-1 font-display text-[11px] tracking-[0.2em] text-link">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="size-3">
+                    <path d="M12 2.5c.4 4.6 2.9 7.1 7.5 7.5-4.6.4-7.1 2.9-7.5 7.5-.4-4.6-2.9-7.1-7.5-7.5 4.6-.4 7.1-2.9 7.5-7.5z" />
+                  </svg>
+                  COMMAND CENTER
+                </p>
+                <h1 className="m-0 text-[26px] leading-snug font-bold tracking-tight sm:text-[34px]">
+                  {greeting()}
+                  <br className="sm:hidden" />
+                  <span className="ai-text">今日は何を進めますか？</span>
+                </h1>
               </div>
               {data.budgetStopped.length > 0 && (
-                <div role="alert" className="flex flex-col gap-2 rounded-2xl border border-approve-line bg-panel p-4 text-[13px] leading-relaxed">
+                <div role="alert" className="flex flex-col gap-2 glass rounded-2xl !border-approve-line p-4 text-[13px] leading-relaxed">
                   {data.budgetStopped.map((b) => (
                     <p key={b.agentId} className="m-0">
                       <span className="font-bold text-approve">予算で停止中：</span>
@@ -57,20 +94,20 @@ export async function AppShell({ children }: { children: (data: OfficeData) => R
                   ))}
                 </div>
               )}
-              <CommandForm />
-              {children(data)}
+              <CommandForm depts={data.depts} />
+              {children}
             </section>
             <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-5">
               <SelectedDept depts={data.depts} />
               <KpiCard
-                sales={session.company.kpi_sales_jpy}
-                profit={session.company.kpi_profit_jpy}
+                sales={company.kpi_sales_jpy}
+                profit={company.kpi_profit_jpy}
                 doneCount={data.doneCount}
                 approvalCount={data.approvals.length}
-                canEdit={session.role === "owner"}
-                source={session.company.kpi_source}
-                period={session.company.kpi_period}
-                syncedAt={session.company.kpi_synced_at}
+                canEdit={canEdit}
+                source={company.kpi_source}
+                period={company.kpi_period}
+                syncedAt={company.kpi_synced_at}
               />
               <ApprovalList approvals={data.approvals} />
             </aside>

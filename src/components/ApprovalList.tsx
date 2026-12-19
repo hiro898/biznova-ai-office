@@ -10,7 +10,7 @@ function ApprovalItem({ a }: { a: ApprovalView }) {
   const [state, action, pending] = useActionState(decideApproval, null);
 
   return (
-    <div className="flex flex-col gap-2.5 rounded-[10px] bg-bg p-3">
+    <div className="flex flex-col gap-2.5 rounded-xl border border-white/[0.06] bg-white/[0.025] p-3">
       <div>
         <div className="text-[13px] font-medium leading-normal">{a.title}</div>
         <div className="mt-0.5 text-[11px] text-sub">
@@ -67,10 +67,10 @@ function ApprovalItem({ a }: { a: ApprovalView }) {
 
 export function ApprovalList({ approvals }: { approvals: ApprovalView[] }) {
   return (
-    <div id="approvals" className="scroll-mt-4 rounded-2xl border border-approve-line bg-panel p-5">
+    <div id="approvals" className="glass scroll-mt-20 rounded-2xl !border-approve-line p-5">
       <div className="mb-3.5 flex items-center justify-between">
         <h3 className="m-0 text-[15px] font-bold">あなたの承認待ち</h3>
-        <span className="text-xs text-approve">{approvals.length}件</span>
+        <span className="rounded-full bg-approve/15 px-2 py-0.5 text-xs text-approve">{approvals.length}件</span>
       </div>
       {approvals.length === 0 ? (
         <p className="m-0 text-[13px] text-sub">承認待ちはありません。</p>

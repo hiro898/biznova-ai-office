@@ -13,7 +13,7 @@ const yenShort = (n: number | null) => {
 
 function Tile({ label, value, full }: { label: string; value: string; full?: string }) {
   return (
-    <div className="rounded-[10px] bg-bg p-3">
+    <div className="rounded-xl border border-white/[0.06] bg-white/[0.025] p-3">
       <div className="text-[11px] text-sub">{label}</div>
       <div className="mt-1 truncate font-display text-xl font-bold" title={full} aria-label={full}>
         {value}
@@ -46,7 +46,7 @@ export function KpiCard(props: {
   }, null);
 
   return (
-    <div className="rounded-2xl border border-line bg-panel p-5">
+    <div className="glass rounded-2xl p-5">
       <div className="mb-3.5 flex items-center justify-between">
         <h3 className="m-0 text-[15px] font-bold">経営指標</h3>
         {fromFreee ? (

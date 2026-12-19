@@ -12,10 +12,38 @@ export function StatusPill({ status }: { status: AgentStatus }) {
   const s = AGENT_STATUS[status];
   return (
     <span
-      className="shrink-0 rounded-full border px-2.5 py-[3px] text-[11px]"
-      style={{ color: s.color, borderColor: s.color }}
+      className="flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-[3px] text-[11px]"
+      style={{ color: s.color, background: `color-mix(in oklab, ${s.color} 12%, transparent)`, boxShadow: `inset 0 0 0 1px color-mix(in oklab, ${s.color} 35%, transparent)` }}
     >
+      <span className={`size-1.5 rounded-full ${status === "run" ? "animate-pulse-ring" : ""}`} style={{ background: s.color }} />
       {s.label}
+    </span>
+  );
+}
+
+/** AI社員のアバター（稼働中は光の輪が回る） */
+export function AgentOrb({ name, status, size = 40 }: { name: string; status: AgentStatus; size?: number }) {
+  const live = status === "run";
+  return (
+    <span className="relative inline-flex flex-none items-center justify-center" style={{ width: size, height: size }}>
+      {live && (
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 animate-spin-slow rounded-full"
+          style={{ background: "conic-gradient(from 0deg, transparent 0 40%, var(--color-accent-3), var(--color-accent), var(--color-accent-2), transparent 95%)" }}
+        />
+      )}
+      <span
+        className="absolute inset-[2px] flex items-center justify-center rounded-full font-display text-[10px] font-bold tracking-wider text-link-hi"
+        style={{
+          background: live
+            ? "radial-gradient(circle at 30% 25%, #243a66, #0d1526 70%)"
+            : "radial-gradient(circle at 30% 25%, #1b2840, #0d1526 70%)",
+          boxShadow: live ? "none" : "inset 0 0 0 1px rgb(148 170 210 / 0.18)",
+        }}
+      >
+        {name}
+      </span>
     </span>
   );
 }

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { setAgentPaused } from "@/app/actions";
 import type { DeptView } from "@/lib/data";
-import { StatusPill } from "./status";
+import { AgentOrb, StatusPill } from "./status";
 
 function AgentRow({ d }: { d: DeptView }) {
   const [pending, start] = useTransition();
@@ -13,8 +13,8 @@ function AgentRow({ d }: { d: DeptView }) {
   const router = useRouter();
   const paused = d.status === "pause";
   return (
-    <div className="flex flex-wrap items-center gap-4 rounded-[14px] border border-line bg-panel px-[18px] py-4">
-      <span className="flex size-11 items-center justify-center rounded-xl bg-avatar font-display text-xs font-bold text-link-hi">{d.agent}</span>
+    <div className="glass flex flex-wrap items-center gap-4 rounded-2xl px-[18px] py-4">
+      <AgentOrb name={d.agent} status={d.status} size={44} />
       <div className="min-w-0 flex-[1_1_220px]">
         <div className="font-bold">
           {d.agent} <span className="text-xs font-normal text-sub">· {d.name}</span>
